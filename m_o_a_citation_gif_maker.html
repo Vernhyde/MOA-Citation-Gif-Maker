@@ -1,0 +1,2506 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>M.O.A. Citation GIF Maker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+                    },
+                    colors: {
+                        studio: {
+                            bg: '#0d0f11',
+                            panel: '#15181c',
+                            elevated: '#1c2026',
+                            input: '#101317',
+                            border: '#282e36',
+                            borderHi: '#3a424e',
+                            text: '#e8e0d5',
+                            muted: '#948e85',
+                            dim: '#66625c',
+                            amber: '#e5a93d',
+                            amberHover: '#f0b852',
+                            amberDim: '#9e7224',
+                            crimson: '#b8252a',
+                            green: '#388e56',
+                        },
+                    },
+                },
+            },
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+
+<body class="bg-studio-bg text-studio-text font-sans min-h-screen antialiased selection:bg-studio-amber selection:text-studio-bg">
+
+    <header class="sticky top-0 z-30 bg-studio-panel/95 backdrop-blur border-b border-studio-border shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-studio-elevated border border-studio-borderHi flex items-center justify-center shrink-0 shadow-inner">
+                    <svg viewBox="0 0 24 24" class="w-6 h-6 text-studio-amber" fill="currentColor" aria-hidden="true">
+                        <rect x="4" y="3" width="16" height="2" />
+                        <rect x="6" y="6" width="12" height="2" />
+                        <rect x="9" y="9" width="6" height="9" />
+                        <rect x="3" y="10" width="5" height="2" />
+                        <rect x="16" y="10" width="5" height="2" />
+                        <rect x="5" y="13" width="3" height="2" />
+                        <rect x="16" y="13" width="3" height="2" />
+                        <rect x="7" y="19" width="10" height="2" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="font-mono font-bold text-sm sm:text-base tracking-wider uppercase text-studio-text">
+                            M.O.A. Citation GIF Maker
+                        </h1>
+                        <span class="px-2 py-0.5 rounded bg-studio-amber/15 border border-studio-amber/40 text-studio-amber font-mono text-[10px] uppercase tracking-widest">
+                            Custom Studio
+                        </span>
+                    </div>
+                    <p class="font-mono text-[11px] text-studio-muted">
+                        Dot-Matrix Slip Renderer // Rubber Stamp Engine // GIF89a
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-studio-input border border-studio-border font-mono text-xs">
+                <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span id="statusText" class="uppercase tracking-wider text-studio-text">Standby</span>
+            </div>
+        </div>
+    </header>
+
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Controls -->
+            <section class="lg:col-span-6 xl:col-span-6 flex flex-col gap-4">
+
+                <nav aria-label="Citation Studio Controls" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-xl bg-studio-panel border border-studio-border shadow-md">
+                    <button type="button" data-tab="text" class="studio-tab py-2.5 px-3 rounded-lg font-mono text-xs font-semibold uppercase tracking-wider transition-all bg-studio-amber text-studio-bg shadow">
+                        1. Text
+                    </button>
+                    <button type="button" data-tab="paper" class="studio-tab py-2.5 px-3 rounded-lg font-mono text-xs font-semibold uppercase tracking-wider transition-all bg-transparent text-studio-muted hover:text-studio-text hover:bg-studio-elevated">
+                        2. Paper
+                    </button>
+                    <button type="button" data-tab="stamp" class="studio-tab py-2.5 px-3 rounded-lg font-mono text-xs font-semibold uppercase tracking-wider transition-all bg-transparent text-studio-muted hover:text-studio-text hover:bg-studio-elevated flex items-center justify-center gap-1.5">
+                        <span>3. Stamp</span>
+                        <span id="stampTabPip" class="w-2 h-2 rounded-full bg-studio-crimson inline-block"></span>
+                    </button>
+                    <button type="button" data-tab="stage" class="studio-tab py-2.5 px-3 rounded-lg font-mono text-xs font-semibold uppercase tracking-wider transition-all bg-transparent text-studio-muted hover:text-studio-text hover:bg-studio-elevated">
+                        4. Stage
+                    </button>
+                </nav>
+
+                <!-- Tab 1: Text & Alignment -->
+                <div id="tab-text" class="tab-panel bg-studio-panel border border-studio-border rounded-xl shadow-xl overflow-hidden">
+                    <div class="px-4 sm:px-5 py-3 bg-studio-elevated border-b border-studio-border flex items-center justify-between">
+                        <h2 class="font-mono text-xs font-bold uppercase tracking-widest text-studio-amber">
+                            Text &amp; Alignment
+                        </h2>
+                        <span class="font-mono text-[11px] text-studio-dim">Auto-Wrapping</span>
+                    </div>
+
+                    <div class="p-4 sm:p-5 space-y-5">
+
+                        <div class="p-3.5 rounded-lg bg-studio-input/70 border border-studio-border space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-studio-text">
+                                    Header &amp; Subheader
+                                </span>
+                                <div class="inline-flex items-center gap-1.5">
+                                    <span class="font-mono text-[10px] uppercase text-studio-muted">Align:</span>
+                                    <div class="inline-flex rounded-md border border-studio-borderHi overflow-hidden bg-studio-panel" data-align-group="headerAlign">
+                                        <button type="button" data-value="left" class="align-seg px-2.5 py-1 font-mono text-[11px] uppercase transition-colors">L</button>
+                                        <button type="button" data-value="center" class="align-seg px-2.5 py-1 font-mono text-[11px] uppercase transition-colors">C</button>
+                                        <button type="button" data-value="right" class="align-seg px-2.5 py-1 font-mono text-[11px] uppercase transition-colors">R</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="headerInput" class="block font-mono text-[11px] uppercase tracking-wider text-studio-muted mb-1">
+                                        Header Line
+                                    </label>
+                                    <input id="headerInput" type="text" maxlength="80" value="M.O.A. CITATION" placeholder="M.O.A. CITATION"
+                                        class="w-full px-3 py-2 rounded-lg bg-studio-input border border-studio-border focus:border-studio-amber focus:outline-none font-mono text-sm text-studio-text placeholder:text-studio-dim" />
+                                </div>
+                                <div>
+                                    <label for="subheaderInput" class="block font-mono text-[11px] uppercase tracking-wider text-studio-muted mb-1">
+                                        Subheader Line
+                                    </label>
+                                    <input id="subheaderInput" type="text" maxlength="80" value="Protocol Violated." placeholder="Protocol Violated."
+                                        class="w-full px-3 py-2 rounded-lg bg-studio-input border border-studio-border focus:border-studio-amber focus:outline-none font-mono text-sm text-studio-text placeholder:text-studio-dim" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-lg bg-studio-input/70 border border-studio-border space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <label for="bodyInput" class="font-mono text-xs font-semibold uppercase tracking-wider text-studio-text">
+                                        Violation Body
+                                    </label>
+                                    <span id="bodyLineCount" class="ml-2 font-mono text-[10px] text-studio-muted">2 lines</span>
+                                </div>
+                                <div class="inline-flex items-center gap-1.5">
+                                    <span class="font-mono text-[10px] uppercase text-studio-muted">Align:</span>
+                                    <div class="inline-flex rounded-md border border-studio-borderHi overflow-hidden bg-studio-panel" data-align-group="bodyAlign">
+                                        <button type="button" data-value="left" class="align-seg px-2.5 py-1 font-mono text-[11px] uppercase transition-colors">L</button>
+                                        <button type="button" data-value="center" class="align-seg px-2.5 py-1 font-mono text-[11px] uppercase transition-colors">C</button>
+                                        <button type="button" data-value="right" class="align-seg px-2.5 py-1 font-mono text-[11px] uppercase transition-colors">R</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <textarea id="bodyInput" rows="4" maxlength="600"
+                                placeholder="Enter custom violation details (press Enter for new lines)..."
+                                class="w-full px-3 py-2.5 rounded-lg bg-studio-input border border-studio-border focus:border-studio-amber focus:outline-none font-mono text-sm text-studio-text placeholder:text-studio-dim resize-y leading-relaxed">Discrepancy in documentation. 
+Entry permit expired.</textarea>
+                            <p class="font-mono text-[11px] text-studio-dim">
+                                Paper height expands automatically to fit as many lines as you type.
+                            </p>
+                        </div>
+
+                        <div class="p-3.5 rounded-lg bg-studio-input/70 border border-studio-amber/35 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label for="penaltyInput" class="font-mono text-xs font-semibold uppercase tracking-wider text-studio-amber">
+                                    Penalty / Disposition Line
+                                </label>
+                                <div class="inline-flex items-center gap-1.5">
+                                    <span class="font-mono text-[10px] uppercase text-studio-muted">Align:</span>
+                                    <div class="inline-flex rounded-md border border-studio-borderHi overflow-hidden bg-studio-panel" data-align-group="penaltyAlign">
+                                        <button type="button" data-value="left" class="align-seg px-2.5 py-1 font-mono text-[11px] uppercase transition-colors">L</button>
+                                        <button type="button" data-value="center" class="align-seg px-2.5 py-1 font-mono text-[11px] uppercase transition-colors">C</button>
+                                        <button type="button" data-value="right" class="align-seg px-2.5 py-1 font-mono text-[11px] uppercase transition-colors">R</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <textarea id="penaltyInput" rows="2" maxlength="160"
+                                placeholder="WARNING ISSUED - NO PENALTY"
+                                class="w-full px-3 py-2 rounded-lg bg-studio-input border border-studio-border focus:border-studio-amber focus:outline-none font-mono text-sm text-studio-text placeholder:text-studio-dim resize-y">WARNING ISSUED - NO PENALTY</textarea>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Tab 2: Paper Dimensions & Stock -->
+                <div id="tab-paper" class="tab-panel hidden bg-studio-panel border border-studio-border rounded-xl shadow-xl overflow-hidden">
+                    <div class="px-4 sm:px-5 py-3 bg-studio-elevated border-b border-studio-border flex items-center justify-between">
+                        <h2 class="font-mono text-xs font-bold uppercase tracking-widest text-studio-amber">
+                            Paper Dimensions &amp; Stock
+                        </h2>
+                        <span id="paperDimPill" class="font-mono text-[11px] text-studio-text">200 × 134 px</span>
+                    </div>
+
+                    <div class="p-4 sm:p-5 space-y-5">
+
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label for="widthSlider" class="font-mono text-xs uppercase tracking-wider text-studio-text">
+                                    Custom Paper Width
+                                </label>
+                                <span id="widthReadout" class="font-mono text-xs font-bold text-studio-amber">200 px</span>
+                            </div>
+                            <input id="widthSlider" type="range" min="140" max="320" step="4" value="200"
+                                class="w-full h-2 rounded-lg bg-studio-elevated appearance-none cursor-pointer accent-[#e5a93d]" />
+                            <div class="flex justify-between font-mono text-[10px] text-studio-dim">
+                                <span>140 px (Narrow)</span>
+                                <span>200 px (Standard)</span>
+                                <span>320 px (Wide)</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 rounded-lg bg-studio-input/70 border border-studio-border space-y-3.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-studio-text">
+                                    Paper Length (Auto + Extra Feed)
+                                </span>
+                                <span id="autoHeightBadge" class="font-mono text-[11px] text-studio-muted">
+                                    Auto Base: — px
+                                </span>
+                            </div>
+
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <label for="extraLengthSlider" class="font-mono text-[11px] uppercase tracking-wider text-studio-muted">
+                                        Extra Feed Length
+                                    </label>
+                                    <span id="extraLengthReadout" class="font-mono text-xs font-bold text-studio-amber">+0 px</span>
+                                </div>
+                                <input id="extraLengthSlider" type="range" min="0" max="240" step="4" value="0"
+                                    class="w-full h-2 rounded-lg bg-studio-elevated appearance-none cursor-pointer accent-[#e5a93d]" />
+                                <div class="flex justify-between font-mono text-[10px] text-studio-dim">
+                                    <span>0 px (Auto-Fit)</span>
+                                    <span>+120 px</span>
+                                    <span>+240 px (Long Slip)</span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <span class="block font-mono text-[11px] uppercase tracking-wider text-studio-muted">
+                                    Where Extra Length Is Added
+                                </span>
+                                <div class="grid grid-cols-2 gap-2" data-radio-group="extraLengthMode">
+                                    <button type="button" data-value="between" class="radio-seg py-2 px-3 rounded-lg border font-mono text-[11px] uppercase tracking-wide transition-all">
+                                        Between Body &amp; Penalty
+                                    </button>
+                                    <button type="button" data-value="bottom" class="radio-seg py-2 px-3 rounded-lg border font-mono text-[11px] uppercase tracking-wide transition-all">
+                                        Bottom Margin
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <span class="block font-mono text-xs uppercase tracking-wider text-studio-text">
+                                Paper Stock Swatches
+                            </span>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="paperStockGroup">
+                                <button type="button" data-stock="pink" class="stock-btn p-2.5 rounded-lg border flex items-center gap-2 transition-all">
+                                    <span class="w-4 h-4 rounded-sm border border-black/40 shrink-0 bg-[#ebc7c8]"></span>
+                                    <span class="font-mono text-[11px]">Classic Pink</span>
+                                </button>
+                                <button type="button" data-stock="yellow" class="stock-btn p-2.5 rounded-lg border flex items-center gap-2 transition-all">
+                                    <span class="w-4 h-4 rounded-sm border border-black/40 shrink-0 bg-[#ebd9a4]"></span>
+                                    <span class="font-mono text-[11px]">Warn Yellow</span>
+                                </button>
+                                <button type="button" data-stock="cream" class="stock-btn p-2.5 rounded-lg border flex items-center gap-2 transition-all">
+                                    <span class="w-4 h-4 rounded-sm border border-black/40 shrink-0 bg-[#e6dfd1]"></span>
+                                    <span class="font-mono text-[11px]">Aged Cream</span>
+                                </button>
+                                <button type="button" data-stock="gray" class="stock-btn p-2.5 rounded-lg border flex items-center gap-2 transition-all">
+                                    <span class="w-4 h-4 rounded-sm border border-black/40 shrink-0 bg-[#cfd4d1]"></span>
+                                    <span class="font-mono text-[11px]">Official Gray</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <label class="flex items-center justify-between gap-3 p-3 rounded-lg bg-studio-input border border-studio-border cursor-pointer hover:border-studio-borderHi">
+                                <div>
+                                    <span class="block font-mono text-[11px] uppercase tracking-wider text-studio-text">Custom Paper Color</span>
+                                    <span id="paperHexLabel" class="font-mono text-[11px] text-studio-muted">#ebc7c8</span>
+                                </div>
+                                <input id="paperColorPicker" type="color" value="#ebc7c8" class="w-9 h-9 rounded cursor-pointer bg-transparent border-0" />
+                            </label>
+
+                            <label class="flex items-center justify-between gap-3 p-3 rounded-lg bg-studio-input border border-studio-border cursor-pointer hover:border-studio-borderHi">
+                                <div>
+                                    <span class="block font-mono text-[11px] uppercase tracking-wider text-studio-text">Custom Ink Color</span>
+                                    <span id="inkHexLabel" class="font-mono text-[11px] text-studio-muted">#4b3d44</span>
+                                </div>
+                                <input id="inkColorPicker" type="color" value="#4b3d44" class="w-9 h-9 rounded cursor-pointer bg-transparent border-0" />
+                            </label>
+                        </div>
+
+                        <label class="flex items-center justify-between p-3 rounded-lg bg-studio-input/60 border border-studio-border cursor-pointer select-none">
+                            <span class="font-mono text-xs text-studio-text">Thermal Paper Grain &amp; Edge Bevel</span>
+                            <input id="grainToggle" type="checkbox" checked class="w-4 h-4 rounded accent-[#e5a93d] cursor-pointer" />
+                        </label>
+
+                    </div>
+                </div>
+
+                <!-- Tab 3: Rubber Stamp -->
+                <div id="tab-stamp" class="tab-panel hidden bg-studio-panel border border-studio-border rounded-xl shadow-xl overflow-hidden">
+                    <div class="px-4 sm:px-5 py-3 bg-studio-elevated border-b border-studio-border flex items-center justify-between gap-3">
+                        <h2 class="font-mono text-xs font-bold uppercase tracking-widest text-studio-amber">
+                            Rubber Stamp Overlay
+                        </h2>
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none px-2.5 py-1 rounded-md bg-studio-input border border-studio-borderHi">
+                            <input id="stampEnableToggle" type="checkbox" checked class="w-4 h-4 rounded accent-[#e5a93d] cursor-pointer" />
+                            <span id="stampEnableLabel" class="font-mono text-[11px] font-bold uppercase text-studio-amber">Enabled</span>
+                        </label>
+                    </div>
+
+                    <div id="stampControlsBody" class="p-4 sm:p-5 space-y-5 transition-opacity">
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="stampTextInput" class="font-mono text-[11px] uppercase tracking-wider text-studio-muted">
+                                    Custom Stamp Text (Use | or Enter for 2 Lines)
+                                </label>
+                                <span class="font-mono text-[10px] text-studio-dim">Max 2 lines</span>
+                            </div>
+                            <textarea id="stampTextInput" rows="2" maxlength="48" placeholder="e.g. VOID or DETAINED|M.O.A."
+                                class="w-full px-3 py-2 rounded-lg bg-studio-input border border-studio-border focus:border-studio-amber focus:outline-none font-mono text-sm text-studio-text placeholder:text-studio-dim resize-none">VOID</textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="space-y-1.5">
+                                <span class="block font-mono text-[11px] uppercase tracking-wider text-studio-muted">
+                                    Stamp Animation Mode
+                                </span>
+                                <div class="grid grid-cols-2 gap-1.5" data-radio-group="stampAnimMode">
+                                    <button type="button" data-value="slam" class="radio-seg py-2 px-2 rounded-lg border font-mono text-[11px] uppercase transition-all">
+                                        Slam After Print
+                                    </button>
+                                    <button type="button" data-value="pre" class="radio-seg py-2 px-2 rounded-lg border font-mono text-[11px] uppercase transition-all">
+                                        Pre-Stamped
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <span class="block font-mono text-[11px] uppercase tracking-wider text-studio-muted">
+                                    Frame Style
+                                </span>
+                                <div class="grid grid-cols-3 gap-1.5" data-radio-group="stampStyle">
+                                    <button type="button" data-value="double" class="radio-seg py-2 px-1.5 rounded-lg border font-mono text-[11px] uppercase transition-all">
+                                        Double
+                                    </button>
+                                    <button type="button" data-value="single" class="radio-seg py-2 px-1.5 rounded-lg border font-mono text-[11px] uppercase transition-all">
+                                        Single
+                                    </button>
+                                    <button type="button" data-value="text" class="radio-seg py-2 px-1.5 rounded-lg border font-mono text-[11px] uppercase transition-all">
+                                        Text Only
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <span class="block font-mono text-[11px] uppercase tracking-wider text-studio-muted">
+                                Stamp Ink Color
+                            </span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" data-stamp-color="#b8252a" class="stamp-swatch px-3 py-2 rounded-lg border flex items-center gap-2 font-mono text-[11px] transition-all">
+                                    <span class="w-3.5 h-3.5 rounded-sm bg-[#b8252a] border border-white/20"></span>
+                                    <span>Crimson</span>
+                                </button>
+                                <button type="button" data-stamp-color="#267339" class="stamp-swatch px-3 py-2 rounded-lg border flex items-center gap-2 font-mono text-[11px] transition-all">
+                                    <span class="w-3.5 h-3.5 rounded-sm bg-[#267339] border border-white/20"></span>
+                                    <span>Bureau Green</span>
+                                </button>
+                                <button type="button" data-stamp-color="#224a8f" class="stamp-swatch px-3 py-2 rounded-lg border flex items-center gap-2 font-mono text-[11px] transition-all">
+                                    <span class="w-3.5 h-3.5 rounded-sm bg-[#224a8f] border border-white/20"></span>
+                                    <span>Official Blue</span>
+                                </button>
+                                <button type="button" data-stamp-color="#1c1c1c" class="stamp-swatch px-3 py-2 rounded-lg border flex items-center gap-2 font-mono text-[11px] transition-all">
+                                    <span class="w-3.5 h-3.5 rounded-sm bg-[#1c1c1c] border border-white/30"></span>
+                                    <span>Ink Black</span>
+                                </button>
+                                <label class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-studio-input border border-studio-border cursor-pointer hover:border-studio-borderHi">
+                                    <input id="stampColorPicker" type="color" value="#b8252a" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0" />
+                                    <span id="stampHexLabel" class="font-mono text-[11px] text-studio-muted">#b8252a</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between font-mono text-[11px]">
+                                    <label for="stampAngleSlider" class="uppercase text-studio-muted">Angle</label>
+                                    <span id="stampAngleReadout" class="font-bold text-studio-amber">-12°</span>
+                                </div>
+                                <input id="stampAngleSlider" type="range" min="-35" max="35" step="1" value="-12"
+                                    class="w-full h-2 rounded-lg bg-studio-elevated appearance-none cursor-pointer accent-[#e5a93d]" />
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between font-mono text-[11px]">
+                                    <label for="stampScaleSlider" class="uppercase text-studio-muted">Size / Scale</label>
+                                    <span id="stampScaleReadout" class="font-bold text-studio-amber">1.4x</span>
+                                </div>
+                                <input id="stampScaleSlider" type="range" min="1.0" max="2.5" step="0.1" value="1.4"
+                                    class="w-full h-2 rounded-lg bg-studio-elevated appearance-none cursor-pointer accent-[#e5a93d]" />
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between font-mono text-[11px]">
+                                    <label for="stampXSlider" class="uppercase text-studio-muted">Position X</label>
+                                    <span id="stampXReadout" class="font-bold text-studio-amber">72%</span>
+                                </div>
+                                <input id="stampXSlider" type="range" min="0" max="100" step="1" value="72"
+                                    class="w-full h-2 rounded-lg bg-studio-elevated appearance-none cursor-pointer accent-[#e5a93d]" />
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between font-mono text-[11px]">
+                                    <label for="stampYSlider" class="uppercase text-studio-muted">Position Y</label>
+                                    <span id="stampYReadout" class="font-bold text-studio-amber">68%</span>
+                                </div>
+                                <input id="stampYSlider" type="range" min="0" max="100" step="1" value="68"
+                                    class="w-full h-2 rounded-lg bg-studio-elevated appearance-none cursor-pointer accent-[#e5a93d]" />
+                            </div>
+
+                            <div class="sm:col-span-2 space-y-1.5">
+                                <div class="flex justify-between font-mono text-[11px]">
+                                    <label for="stampGritSlider" class="uppercase text-studio-muted">Ink Distress / Pixel Grit</label>
+                                    <span id="stampGritReadout" class="font-bold text-studio-amber">28%</span>
+                                </div>
+                                <input id="stampGritSlider" type="range" min="0" max="80" step="2" value="28"
+                                    class="w-full h-2 rounded-lg bg-studio-elevated appearance-none cursor-pointer accent-[#e5a93d]" />
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Tab 4: Stage & Timing -->
+                <div id="tab-stage" class="tab-panel hidden bg-studio-panel border border-studio-border rounded-xl shadow-xl overflow-hidden">
+                    <div class="px-4 sm:px-5 py-3 bg-studio-elevated border-b border-studio-border flex items-center justify-between">
+                        <h2 class="font-mono text-xs font-bold uppercase tracking-widest text-studio-amber">
+                            Stage &amp; Timing
+                        </h2>
+                        <span class="font-mono text-[11px] text-studio-dim">GIF89a Specs</span>
+                    </div>
+
+                    <div class="p-4 sm:p-5 space-y-5">
+
+                        <div class="space-y-2">
+                            <span class="block font-mono text-xs uppercase tracking-wider text-studio-text">
+                                Stage Mode
+                            </span>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" data-radio-group="stageMode">
+                                <button type="button" data-value="slot" class="radio-seg p-3 rounded-lg border text-left transition-all">
+                                    <div class="font-mono text-xs font-bold uppercase">Desk Printer Slot</div>
+                                    <div class="text-[11px] text-studio-muted mt-0.5">Beveled metal slot &amp; LED</div>
+                                </button>
+                                <button type="button" data-value="dark" class="radio-seg p-3 rounded-lg border text-left transition-all">
+                                    <div class="font-mono text-xs font-bold uppercase">Dark Booth</div>
+                                    <div class="text-[11px] text-studio-muted mt-0.5">Framed dark desk backdrop</div>
+                                </button>
+                                <button type="button" data-value="transparent" class="radio-seg p-3 rounded-lg border text-left transition-all">
+                                    <div class="font-mono text-xs font-bold uppercase">Transparent BG</div>
+                                    <div class="text-[11px] text-studio-muted mt-0.5">Transparent GIF89a</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <span class="block font-mono text-xs uppercase tracking-wider text-studio-text">
+                                Export Integer Scale
+                            </span>
+                            <div class="grid grid-cols-4 gap-2" data-radio-group="exportScale">
+                                <button type="button" data-value="1" class="radio-seg py-2.5 rounded-lg border font-mono text-xs font-bold transition-all">1x</button>
+                                <button type="button" data-value="2" class="radio-seg py-2.5 rounded-lg border font-mono text-xs font-bold transition-all">2x</button>
+                                <button type="button" data-value="3" class="radio-seg py-2.5 rounded-lg border font-mono text-xs font-bold transition-all">3x</button>
+                                <button type="button" data-value="4" class="radio-seg py-2.5 rounded-lg border font-mono text-xs font-bold transition-all">4x</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between font-mono text-[11px]">
+                                    <label for="stepSizeSlider" class="uppercase text-studio-muted">Feed Step Size</label>
+                                    <span id="stepSizeReadout" class="font-bold text-studio-amber">10 px</span>
+                                </div>
+                                <input id="stepSizeSlider" type="range" min="4" max="24" step="1" value="10"
+                                    class="w-full h-2 rounded-lg bg-studio-elevated appearance-none cursor-pointer accent-[#e5a93d]" />
+                                <div class="flex justify-between font-mono text-[10px] text-studio-dim">
+                                    <span>4px (Fine)</span>
+                                    <span>24px (Chunky)</span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between font-mono text-[11px]">
+                                    <label for="stepDelaySlider" class="uppercase text-studio-muted">Step Delay</label>
+                                    <span id="stepDelayReadout" class="font-bold text-studio-amber">110 ms</span>
+                                </div>
+                                <input id="stepDelaySlider" type="range" min="40" max="260" step="10" value="110"
+                                    class="w-full h-2 rounded-lg bg-studio-elevated appearance-none cursor-pointer accent-[#e5a93d]" />
+                                <div class="flex justify-between font-mono text-[10px] text-studio-dim">
+                                    <span>40ms (Fast)</span>
+                                    <span>260ms (Slow)</span>
+                                </div>
+                            </div>
+
+                            <div class="sm:col-span-2 space-y-1.5">
+                                <div class="flex justify-between font-mono text-[11px]">
+                                    <label for="holdSlider" class="uppercase text-studio-muted">End Hold Duration</label>
+                                    <span id="holdReadout" class="font-bold text-studio-amber">2500 ms (2.5s)</span>
+                                </div>
+                                <input id="holdSlider" type="range" min="500" max="5000" step="250" value="2500"
+                                    class="w-full h-2 rounded-lg bg-studio-elevated appearance-none cursor-pointer accent-[#e5a93d]" />
+                                <div class="flex justify-between font-mono text-[10px] text-studio-dim">
+                                    <span>0.5s</span>
+                                    <span>2.5s</span>
+                                    <span>5.0s</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Live Preview & Export -->
+            <section class="lg:col-span-6 xl:col-span-6 lg:sticky lg:top-20 flex flex-col gap-4">
+
+                <div class="bg-studio-panel border border-studio-border rounded-xl shadow-2xl overflow-hidden">
+                    <div class="px-4 py-3 bg-studio-elevated border-b border-studio-border flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-sm bg-studio-amber"></span>
+                            <h2 class="font-mono text-xs font-bold uppercase tracking-widest text-studio-text">
+                                Live Dispatch Monitor
+                            </h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                            <span id="logicalDimBadge" class="px-2 py-0.5 rounded bg-studio-input border border-studio-border text-studio-muted">
+                                Ticket: — × — px
+                            </span>
+                            <span id="scaledDimBadge" class="px-2 py-0.5 rounded bg-studio-amber/15 border border-studio-amber/40 text-studio-amber">
+                                Export: — × — px
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 sm:p-5">
+                        <div id="canvasViewport" title="Click or tap to replay print & stamp animation with audio"
+                            class="w-full min-h-[280px] sm:min-h-[340px] max-h-[540px] overflow-auto rounded-lg border border-studio-borderHi bg-studio-bg flex items-center justify-center p-4 cursor-pointer select-none relative group transition-colors hover:border-studio-amber/60">
+                            <canvas id="previewCanvas"
+                                class="max-w-full h-auto block [image-rendering:pixelated] drop-shadow-[0_10px_24px_rgba(0,0,0,0.75)]"></canvas>
+
+                            <div class="absolute top-2.5 right-2.5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none px-2.5 py-1 rounded bg-studio-panel/90 border border-studio-borderHi font-mono text-[10px] uppercase tracking-wider text-studio-amber">
+                                Click to Replay
+                            </div>
+                        </div>
+
+                        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-studio-muted">
+                            <div class="flex items-center gap-3">
+                                <span id="frameTelemetry">Frame 1 / 1</span>
+                                <span id="loopDurationTelemetry" class="text-studio-dim">0.0s loop</span>
+                            </div>
+
+                            <button id="muteToggleBtn" type="button"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-studio-input border border-studio-border hover:border-studio-borderHi text-studio-text transition-colors">
+                                <span id="muteIcon" aria-hidden="true">🔊</span>
+                                <span id="muteLabel" class="uppercase text-[10px] tracking-wider">SFX On</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="px-4 pb-4 sm:px-5 sm:pb-5 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                            <button id="replayBtn" type="button"
+                                class="sm:col-span-4 py-3 px-3 rounded-lg bg-studio-elevated hover:bg-studio-border text-studio-text font-mono text-xs font-semibold uppercase tracking-wider border border-studio-borderHi transition-colors flex items-center justify-center gap-1.5">
+                                <svg class="w-4 h-4 text-studio-amber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                                <span>Replay Print</span>
+                            </button>
+
+                            <button id="exportGifBtn" type="button"
+                                class="sm:col-span-5 py-3 px-4 rounded-lg bg-studio-amber hover:bg-studio-amberHover active:bg-studio-amberDim text-studio-bg font-mono text-xs font-bold uppercase tracking-wider shadow-md transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-wait">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+                                </svg>
+                                <span id="exportGifLabel">Export Animated GIF</span>
+                            </button>
+
+                            <button id="exportPngBtn" type="button"
+                                class="sm:col-span-3 py-3 px-3 rounded-lg bg-studio-input hover:bg-studio-elevated text-studio-text font-mono text-xs font-semibold uppercase tracking-wider border border-studio-border transition-colors flex items-center justify-center gap-1.5">
+                                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                                <span>PNG</span>
+                            </button>
+                        </div>
+
+                        <div id="progressWrap" class="hidden p-3 rounded-lg bg-studio-input border border-studio-amber/40 space-y-1.5">
+                            <div class="flex items-center justify-between font-mono text-[11px] text-studio-amber">
+                                <span id="progressLabel">Encoding GIF89a...</span>
+                                <span id="progressPct">0%</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-studio-elevated overflow-hidden">
+                                <div id="progressBar" class="h-full bg-studio-amber transition-all duration-100" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="gifResultCard" class="hidden bg-studio-panel border border-emerald-600/60 rounded-xl shadow-xl overflow-hidden">
+                    <div class="px-4 py-2.5 bg-emerald-950/40 border-b border-emerald-700/40 flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-300">
+                            Encoded GIF89a Ready
+                        </span>
+                        <span id="gifMetaBadge" class="font-mono text-[11px] text-emerald-200/80">
+                            0 KB • 0 frames
+                        </span>
+                    </div>
+                    <div class="p-4 flex flex-col sm:flex-row items-center gap-4">
+                        <div id="gifResultBackdrop" class="p-2.5 rounded-lg border border-studio-border bg-studio-bg flex items-center justify-center shrink-0">
+                            <img id="gifResultImg" alt="Exported animated M.O.A. Citation GIF"
+                                class="max-w-[200px] max-h-[180px] w-auto h-auto block [image-rendering:pixelated]" />
+                        </div>
+                        <div class="flex-1 space-y-2.5 text-center sm:text-left">
+                            <p class="font-mono text-xs text-studio-text leading-relaxed">
+                                Looping GIF89a compiled in-browser. Right-click to copy or click below to download again.
+                            </p>
+                            <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+                                <a id="gifDownloadLink" href="#" download="moa_citation.gif"
+                                    class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-studio-text font-mono text-xs font-bold uppercase tracking-wider transition-colors">
+                                    Save .GIF
+                                </a>
+                                <button id="dismissGifBtn" type="button"
+                                    class="px-3 py-2 rounded-lg bg-studio-elevated hover:bg-studio-border text-studio-muted hover:text-studio-text font-mono text-xs uppercase tracking-wider transition-colors">
+                                    Dismiss
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-5 border-t border-studio-border/60 mt-4 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-studio-dim">
+        <span>Client-Side Pixel Renderer &amp; GIF89a Encoder</span>
+        <span>Discord: Vernhyde</span>
+    </footer>
+
+    <script>
+        (() => {
+            'use strict';
+
+            // 7px cap-height proportional bitmap font (+2px descenders)
+            const GLYPHS = {
+                ' ': ['...', '...', '...', '...', '...', '...', '...'],
+                'A': ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+                'B': ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
+                'C': ['.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.'],
+                'D': ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+                'E': ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
+                'F': ['#####', '#....', '#....', '####.', '#....', '#....', '#....'],
+                'G': ['.###.', '#...#', '#....', '#..##', '#...#', '#...#', '.####'],
+                'H': ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+                'I': ['###', '.#.', '.#.', '.#.', '.#.', '.#.', '###'],
+                'J': ['..###', '...#.', '...#.', '...#.', '#..#.', '#..#.', '.##..'],
+                'K': ['#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'],
+                'L': ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+                'M': ['#...#', '##.##', '#.#.#', '#...#', '#...#', '#...#', '#...#'],
+                'N': ['#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#', '#...#'],
+                'O': ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+                'P': ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
+                'Q': ['.###.', '#...#', '#...#', '#...#', '#.#.#', '#..#.', '.##.#'],
+                'R': ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
+                'S': ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
+                'T': ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+                'U': ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+                'V': ['#...#', '#...#', '#...#', '#...#', '.#.#.', '.#.#.', '..#..'],
+                'W': ['#...#', '#...#', '#...#', '#...#', '#.#.#', '##.##', '#...#'],
+                'X': ['#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'],
+                'Y': ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
+                'Z': ['#####', '....#', '...#.', '..#..', '.#...', '#....', '#####'],
+
+                'a': ['....', '....', '.##.', '...#', '.###', '#..#', '.###'],
+                'b': ['#...', '#...', '###.', '#..#', '#..#', '#..#', '###.'],
+                'c': ['....', '....', '.###', '#...', '#...', '#...', '.###'],
+                'd': ['...#', '...#', '.###', '#..#', '#..#', '#..#', '.###'],
+                'e': ['....', '....', '.##.', '#..#', '####', '#...', '.###'],
+                'f': ['..##', '.#..', '###.', '.#..', '.#..', '.#..', '.#..'],
+                'g': ['....', '....', '.###', '#..#', '#..#', '.###', '...#', '#..#', '.##.'],
+                'h': ['#...', '#...', '###.', '#..#', '#..#', '#..#', '#..#'],
+                'i': ['#', '.', '#', '#', '#', '#', '#'],
+                'j': ['.#', '..', '.#', '.#', '.#', '.#', '.#', '.#', '#.'],
+                'k': ['#...', '#...', '#..#', '#.#.', '##..', '#.#.', '#..#'],
+                'l': ['##', '.#', '.#', '.#', '.#', '.#', '##'],
+                'm': ['.....', '.....', '##.#.', '#.#.#', '#.#.#', '#.#.#', '#...#'],
+                'n': ['....', '....', '###.', '#..#', '#..#', '#..#', '#..#'],
+                'o': ['....', '....', '.##.', '#..#', '#..#', '#..#', '.##.'],
+                'p': ['....', '....', '###.', '#..#', '#..#', '###.', '#...', '#...', '#...'],
+                'q': ['....', '....', '.###', '#..#', '#..#', '.###', '...#', '...#', '...#'],
+                'r': ['....', '....', '#.##', '##..', '#...', '#...', '#...'],
+                's': ['....', '....', '.###', '#...', '.##.', '...#', '###.'],
+                't': ['.#..', '.#..', '###.', '.#..', '.#..', '.#.#', '..#.'],
+                'u': ['....', '....', '#..#', '#..#', '#..#', '#..#', '.###'],
+                'v': ['.....', '.....', '#...#', '#...#', '.#.#.', '.#.#.', '..#..'],
+                'w': ['.....', '.....', '#...#', '#...#', '#.#.#', '#.#.#', '.#.#.'],
+                'x': ['....', '....', '#..#', '.##.', '.##.', '#..#', '#..#'],
+                'y': ['....', '....', '#..#', '#..#', '#..#', '.###', '...#', '#..#', '.##.'],
+                'z': ['....', '....', '####', '..#.', '.#..', '#...', '####'],
+
+                '0': ['.###.', '#..##', '#.#.#', '#.#.#', '##..#', '#...#', '.###.'],
+                '1': ['.#.', '##.', '.#.', '.#.', '.#.', '.#.', '###'],
+                '2': ['.###.', '#...#', '....#', '..##.', '.#...', '#....', '#####'],
+                '3': ['####.', '....#', '....#', '.###.', '....#', '....#', '####.'],
+                '4': ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
+                '5': ['#####', '#....', '####.', '....#', '....#', '#...#', '.###.'],
+                '6': ['.###.', '#....', '#....', '####.', '#...#', '#...#', '.###.'],
+                '7': ['#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'],
+                '8': ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'],
+                '9': ['.###.', '#...#', '#...#', '.####', '....#', '...#.', '.##..'],
+
+                '.': ['.', '.', '.', '.', '.', '.', '#'],
+                ',': ['..', '..', '..', '..', '..', '.#', '.#', '#.'],
+                '!': ['#', '#', '#', '#', '#', '.', '#'],
+                '?': ['.###.', '#...#', '....#', '..##.', '..#..', '.....', '..#..'],
+                '-': ['....', '....', '....', '####', '....', '....', '....'],
+                ':': ['.', '.', '#', '.', '.', '#', '.'],
+                ';': ['..', '..', '.#', '..', '..', '.#', '.#', '#.'],
+                '/': ['...#', '...#', '..#.', '.#..', '.#..', '#...', '#...'],
+                '\\': ['#...', '#...', '.#..', '.#..', '..#.', '...#', '...#'],
+                '\'': ['#', '#', '.', '.', '.', '.', '.'],
+                '"': ['#.#', '#.#', '...', '...', '...', '...', '...'],
+                '(': ['.#', '#.', '#.', '#.', '#.', '#.', '.#'],
+                ')': ['#.', '.#', '.#', '.#', '.#', '.#', '#.'],
+                '[': ['##', '#.', '#.', '#.', '#.', '#.', '##'],
+                ']': ['##', '.#', '.#', '.#', '.#', '.#', '##'],
+                '{': ['..#', '.#.', '.#.', '#..', '.#.', '.#.', '..#'],
+                '}': ['#..', '.#.', '.#.', '..#', '.#.', '.#.', '#..'],
+                '#': ['.#.#.', '#####', '.#.#.', '.#.#.', '#####', '.#.#.', '.....'],
+                '@': ['.###.', '#...#', '#.###', '#.#.#', '#.###', '#....', '.###.'],
+                '$': ['..#..', '.####', '#.#..', '.###.', '..#.#', '####.', '..#..'],
+                '%': ['##..#', '##.#.', '..#..', '.#...', '#..##', '...##', '.....'],
+                '&': ['.##..', '#..#.', '.##..', '#.#.#', '#..#.', '#..#.', '.##.#'],
+                '+': ['.....', '..#..', '..#..', '#####', '..#..', '..#..', '.....'],
+                '=': ['....', '....', '####', '....', '####', '....', '....'],
+                '_': ['....', '....', '....', '....', '....', '....', '####'],
+                '*': ['.....', '#.#.#', '.###.', '#####', '.###.', '#.#.#', '.....'],
+                '<': ['..#', '.#.', '#..', '.#.', '..#', '...', '...'],
+                '>': ['#..', '.#.', '..#', '.#.', '#..', '...', '...'],
+                '~': ['.....', '.....', '.#.#.', '#.#.#', '.....', '.....', '.....'],
+                '|': ['#', '#', '#', '#', '#', '#', '#'],
+                '^': ['..#..', '.#.#.', '#...#', '.....', '.....', '.....', '.....'],
+                '`': ['#.', '.#', '..', '..', '..', '..', '..'],
+                '\uFFFD': ['####', '#..#', '#..#', '#..#', '#..#', '#..#', '####'],
+            };
+
+            function normalizeText(str) {
+                return String(str || '')
+                    .replace(/[\u2018\u2019\u201A\u201B]/g, '\'')
+                    .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
+                    .replace(/[\u2013\u2014\u2212]/g, '-')
+                    .replace(/\u2026/g, '...')
+                    .replace(/\t/g, '  ')
+                    .replace(/\r\n/g, '\n')
+                    .replace(/\r/g, '\n');
+            }
+
+            function getGlyph(ch) {
+                return GLYPHS[ch] || GLYPHS['\uFFFD'];
+            }
+
+            function measurePixelText(text, bold = false) {
+                if (!text || text.length === 0) return 0;
+                let width = 0;
+                const extraBold = bold ? 1 : 0;
+                const kerning = bold ? 2 : 1;
+                for (let i = 0; i < text.length; i++) {
+                    const g = getGlyph(text[i]);
+                    width += g[0].length + extraBold;
+                    if (i < text.length - 1) width += kerning;
+                }
+                return width;
+            }
+
+            function drawPixelText(ctx, text, x, y, color, bold = false) {
+                ctx.fillStyle = color;
+                let cursorX = Math.floor(x);
+                const baseY = Math.floor(y);
+                const extraBold = bold ? 1 : 0;
+                const kerning = bold ? 2 : 1;
+
+                for (let i = 0; i < text.length; i++) {
+                    const g = getGlyph(text[i]);
+                    const w = g[0].length;
+                    for (let row = 0; row < g.length; row++) {
+                        const line = g[row];
+                        for (let col = 0; col < w; col++) {
+                            if (line[col] === '#') {
+                                ctx.fillRect(cursorX + col, baseY + row, bold ? 2 : 1, 1);
+                            }
+                        }
+                    }
+                    cursorX += w + extraBold + kerning;
+                }
+            }
+
+            function wrapPixelText(rawText, maxWidth) {
+                const text = normalizeText(rawText);
+                const paragraphs = text.split('\n');
+                const lines = [];
+
+                for (const para of paragraphs) {
+                    if (para.trim() === '') {
+                        lines.push('');
+                        continue;
+                    }
+                    const words = para.split(' ');
+                    let current = '';
+
+                    for (let i = 0; i < words.length; i++) {
+                        const word = words[i];
+                        if (word === '') continue;
+
+                        const candidate = current ? `${current} ${word}` : word;
+                        if (measurePixelText(candidate) <= maxWidth) {
+                            current = candidate;
+                        } else {
+                            if (current) {
+                                lines.push(current);
+                                current = '';
+                            }
+                            if (measurePixelText(word) > maxWidth) {
+                                let chunk = '';
+                                for (let c = 0; c < word.length; c++) {
+                                    const next = chunk + word[c];
+                                    if (measurePixelText(next) <= maxWidth || chunk === '') {
+                                        chunk = next;
+                                    } else {
+                                        lines.push(chunk);
+                                        chunk = word[c];
+                                    }
+                                }
+                                current = chunk;
+                            } else {
+                                current = word;
+                            }
+                        }
+                    }
+                    if (current) lines.push(current);
+                }
+
+                return lines.length > 0 ? lines : [''];
+            }
+
+            // Colors, paper presets & studio state
+            const PAPER_STOCKS = {
+                pink: { paper: '#ebc7c8', ink: '#4b3d44' },
+                yellow: { paper: '#ebd9a4', ink: '#463d2d' },
+                cream: { paper: '#e6dfd1', ink: '#3e3935' },
+                gray: { paper: '#cfd4d1', ink: '#2d3336' },
+            };
+
+            function hexToRgb(hex) {
+                const clean = (hex || '#000000').replace('#', '');
+                const full = clean.length === 3
+                    ? clean.split('').map((c) => c + c).join('')
+                    : clean.padEnd(6, '0').slice(0, 6);
+                const num = parseInt(full, 16);
+                return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+            }
+
+            function rgbToHex(r, g, b) {
+                const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+                return '#' + [clamp(r), clamp(g), clamp(b)].map((v) => v.toString(16).padStart(2, '0')).join('');
+            }
+
+            function mixHex(hexA, hexB, t) {
+                const [r1, g1, b1] = hexToRgb(hexA);
+                const [r2, g2, b2] = hexToRgb(hexB);
+                return rgbToHex(
+                    r1 + (r2 - r1) * t,
+                    g1 + (g2 - g1) * t,
+                    b1 + (b2 - b1) * t
+                );
+            }
+
+            function derivePaperPalette(paperHex, inkHex) {
+                return {
+                    base: paperHex,
+                    light: mixHex(paperHex, '#ffffff', 0.24),
+                    dark: mixHex(paperHex, '#000000', 0.08),
+                    edge: mixHex(paperHex, '#000000', 0.22),
+                    toothShadow: mixHex(paperHex, '#000000', 0.30),
+                    ink: inkHex,
+                    divider: mixHex(inkHex, paperHex, 0.36),
+                };
+            }
+
+            // Deterministic hash for static paper grain and stamp grit
+            function pixelHash(x, y, seed = 0) {
+                let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1442695041)) ^ 0x5bf03635;
+                n = Math.imul(n ^ (n >>> 13), 1274126177);
+                return ((n ^ (n >>> 16)) >>> 0) & 255;
+            }
+
+            const state = {
+                header: 'M.O.A. CITATION',
+                subheader: 'Protocol Violated.',
+                body: 'Discrepancy in documentation.\nEntry permit expired.',
+                penalty: 'WARNING ISSUED - NO PENALTY',
+                headerAlign: 'center',
+                bodyAlign: 'left',
+                penaltyAlign: 'center',
+
+                paperWidth: 200,
+                extraLength: 0,
+                extraLengthMode: 'between',
+                stockKey: 'pink',
+                paperColor: '#ebc7c8',
+                inkColor: '#4b3d44',
+                grain: true,
+
+                stampEnabled: true,
+                stampText: 'VOID',
+                stampAnimMode: 'slam',
+                stampStyle: 'double',
+                stampColor: '#b8252a',
+                stampAngle: -12,
+                stampX: 72,
+                stampY: 68,
+                stampScale: 1.4,
+                stampGrit: 28,
+
+                stageMode: 'slot',
+                exportScale: 3,
+                stepSize: 10,
+                stepDelay: 110,
+                holdMs: 2500,
+                muted: false,
+            };
+
+            // Offscreen 1x buffers
+            const baseTicketCanvas = document.createElement('canvas');
+            const baseTicketCtx = baseTicketCanvas.getContext('2d', { willReadFrequently: true });
+            const stampedTicketCanvas = document.createElement('canvas');
+            const stampedTicketCtx = stampedTicketCanvas.getContext('2d', { willReadFrequently: true });
+            const stampMaskCanvas = document.createElement('canvas');
+            const stampMaskCtx = stampMaskCanvas.getContext('2d', { willReadFrequently: true });
+            const frame1xCanvas = document.createElement('canvas');
+            const frame1xCtx = frame1xCanvas.getContext('2d', { willReadFrequently: true });
+
+            let timeline = [];
+            let currentFrameIdx = 0;
+            let playbackTimer = null;
+            let audioUnlocked = false;
+            let isEncoding = false;
+            let lastGifUrl = null;
+            let lastMetrics = { paperW: 200, paperH: 134, autoBaseH: 134, frameW: 232, frameH: 168 };
+
+            // Web Audio SFX (printer stepper + stamp impact)
+            let audioCtx = null;
+
+            function ensureAudioContext() {
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (Ctx) audioCtx = new Ctx();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => { });
+                }
+                return audioCtx;
+            }
+
+            function playPrinterBurst(isFinalTear = false) {
+                if (state.muted || !audioUnlocked) return;
+                const ctx = ensureAudioContext();
+                if (!ctx || ctx.state !== 'running') return;
+
+                try {
+                    const now = ctx.currentTime;
+                    const dur = isFinalTear ? 0.08 : 0.05;
+
+                    const bufLen = Math.max(64, Math.floor(ctx.sampleRate * dur));
+                    const noiseBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+                    const ch = noiseBuf.getChannelData(0);
+                    for (let i = 0; i < bufLen; i++) {
+                        ch[i] = Math.round((Math.random() * 2 - 1) * 4) / 4;
+                    }
+
+                    const noiseSrc = ctx.createBufferSource();
+                    noiseSrc.buffer = noiseBuf;
+
+                    const bp = ctx.createBiquadFilter();
+                    bp.type = 'bandpass';
+                    bp.frequency.setValueAtTime(isFinalTear ? 2200 : 1450 + Math.random() * 350, now);
+                    bp.Q.setValueAtTime(isFinalTear ? 1.8 : 2.5, now);
+
+                    const nGain = ctx.createGain();
+                    nGain.gain.setValueAtTime(0.001, now);
+                    nGain.gain.linearRampToValueAtTime(isFinalTear ? 0.12 : 0.095, now + 0.005);
+                    nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+                    noiseSrc.connect(bp);
+                    bp.connect(nGain);
+                    nGain.connect(ctx.destination);
+                    noiseSrc.start(now);
+                    noiseSrc.stop(now + dur);
+
+                    const osc = ctx.createOscillator();
+                    osc.type = 'square';
+                    const freq = isFinalTear ? 120 : 170 + Math.random() * 30;
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + dur);
+
+                    const oGain = ctx.createGain();
+                    oGain.gain.setValueAtTime(0.001, now);
+                    oGain.gain.linearRampToValueAtTime(isFinalTear ? 0.065 : 0.048, now + 0.004);
+                    oGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+                    osc.connect(oGain);
+                    oGain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + dur);
+                } catch (_) { }
+            }
+
+            function playStampThud() {
+                if (state.muted || !audioUnlocked) return;
+                const ctx = ensureAudioContext();
+                if (!ctx || ctx.state !== 'running') return;
+
+                try {
+                    const now = ctx.currentTime;
+
+                    const thudOsc = ctx.createOscillator();
+                    thudOsc.type = 'triangle';
+                    thudOsc.frequency.setValueAtTime(155, now);
+                    thudOsc.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+
+                    const thudGain = ctx.createGain();
+                    thudGain.gain.setValueAtTime(0.001, now);
+                    thudGain.gain.linearRampToValueAtTime(0.38, now + 0.006);
+                    thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+                    const lpFilter = ctx.createBiquadFilter();
+                    lpFilter.type = 'lowpass';
+                    lpFilter.frequency.setValueAtTime(320, now);
+
+                    thudOsc.connect(lpFilter);
+                    lpFilter.connect(thudGain);
+                    thudGain.connect(ctx.destination);
+                    thudOsc.start(now);
+                    thudOsc.stop(now + 0.17);
+
+                    const slapDur = 0.07;
+                    const slapLen = Math.floor(ctx.sampleRate * slapDur);
+                    const slapBuf = ctx.createBuffer(1, slapLen, ctx.sampleRate);
+                    const data = slapBuf.getChannelData(0);
+                    for (let i = 0; i < slapLen; i++) {
+                        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (slapLen * 0.35));
+                    }
+                    const slapSrc = ctx.createBufferSource();
+                    slapSrc.buffer = slapBuf;
+
+                    const slapFilter = ctx.createBiquadFilter();
+                    slapFilter.type = 'lowpass';
+                    slapFilter.frequency.setValueAtTime(720, now);
+
+                    const slapGain = ctx.createGain();
+                    slapGain.gain.setValueAtTime(0.24, now);
+                    slapGain.gain.exponentialRampToValueAtTime(0.001, now + slapDur);
+
+                    slapSrc.connect(slapFilter);
+                    slapFilter.connect(slapGain);
+                    slapGain.connect(ctx.destination);
+                    slapSrc.start(now);
+                    slapSrc.stop(now + slapDur);
+                } catch (_) { }
+            }
+
+            // Stamp rasterizer (inverse nearest-neighbor rotation, clipped to paper alpha)
+            function buildStampMask() {
+                const raw = normalizeText(state.stampText || '').trim();
+                if (!raw) return null;
+
+                const splitLines = raw
+                    .split(/\n|\|/)
+                    .map((s) => s.trim())
+                    .filter((s) => s.length > 0)
+                    .slice(0, 2);
+
+                if (splitLines.length === 0) return null;
+
+                const lineWidths = splitLines.map((ln) => measurePixelText(ln, true));
+                const maxTextW = Math.max(...lineWidths, 8);
+                const lineH = 9;
+                const textBlockH = splitLines.length * 7 + (splitLines.length - 1) * 3;
+
+                let padX = 2;
+                let padY = 2;
+                if (state.stampStyle === 'double') {
+                    padX = 7;
+                    padY = 6;
+                } else if (state.stampStyle === 'single') {
+                    padX = 5;
+                    padY = 4;
+                }
+
+                const maskW = maxTextW + padX * 2;
+                const maskH = textBlockH + padY * 2;
+
+                stampMaskCanvas.width = maskW;
+                stampMaskCanvas.height = maskH;
+                stampMaskCtx.clearRect(0, 0, maskW, maskH);
+                stampMaskCtx.imageSmoothingEnabled = false;
+                stampMaskCtx.fillStyle = '#ffffff';
+
+                if (state.stampStyle === 'double') {
+                    stampMaskCtx.fillRect(1, 0, maskW - 2, 2);
+                    stampMaskCtx.fillRect(1, maskH - 2, maskW - 2, 2);
+                    stampMaskCtx.fillRect(0, 1, 2, maskH - 2);
+                    stampMaskCtx.fillRect(maskW - 2, 1, 2, maskH - 2);
+
+                    stampMaskCtx.fillRect(3, 3, maskW - 6, 1);
+                    stampMaskCtx.fillRect(3, maskH - 4, maskW - 6, 1);
+                    stampMaskCtx.fillRect(3, 3, 1, maskH - 6);
+                    stampMaskCtx.fillRect(maskW - 4, 3, 1, maskH - 6);
+                } else if (state.stampStyle === 'single') {
+                    stampMaskCtx.fillRect(1, 0, maskW - 2, 2);
+                    stampMaskCtx.fillRect(1, maskH - 2, maskW - 2, 2);
+                    stampMaskCtx.fillRect(0, 1, 2, maskH - 2);
+                    stampMaskCtx.fillRect(maskW - 2, 1, 2, maskH - 2);
+                }
+
+                for (let i = 0; i < splitLines.length; i++) {
+                    const ln = splitLines[i];
+                    const lw = lineWidths[i];
+                    const lx = Math.floor((maskW - lw) / 2);
+                    const ly = padY + i * (lineH + 1);
+                    drawPixelText(stampMaskCtx, ln, lx, ly, '#ffffff', true);
+                }
+
+                const imgData = stampMaskCtx.getImageData(0, 0, maskW, maskH).data;
+                const alphaMask = new Uint8Array(maskW * maskH);
+                for (let p = 0; p < alphaMask.length; p++) {
+                    alphaMask[p] = imgData[p * 4 + 3] > 127 ? 1 : 0;
+                }
+                return { width: maskW, height: maskH, mask: alphaMask };
+            }
+
+            function compositeStampOntoTicket(targetCtx, ticketW, ticketH, offsetX = 0, offsetY = 0) {
+                if (!state.stampEnabled) return;
+                const stamp = buildStampMask();
+                if (!stamp) return;
+
+                const [sr, sg, sb] = hexToRgb(state.stampColor);
+                const rad = (state.stampAngle * Math.PI) / 180;
+                const cosA = Math.cos(-rad);
+                const sinA = Math.sin(-rad);
+                const scale = Math.max(0.5, state.stampScale);
+                const invScale = 1 / scale;
+
+                const cx = (state.stampX / 100) * ticketW + offsetX;
+                const cy = (state.stampY / 100) * ticketH + offsetY;
+
+                const halfW = (stamp.width * scale) * 0.5;
+                const halfH = (stamp.height * scale) * 0.5;
+                const radius = Math.ceil(Math.hypot(halfW, halfH)) + 2;
+
+                const minX = Math.max(0, Math.floor(cx - radius));
+                const maxX = Math.min(ticketW - 1, Math.ceil(cx + radius));
+                const minY = Math.max(0, Math.floor(cy - radius));
+                const maxY = Math.min(ticketH - 1, Math.ceil(cy + radius));
+                if (minX > maxX || minY > maxY) return;
+
+                const img = targetCtx.getImageData(0, 0, ticketW, ticketH);
+                const d = img.data;
+                const gritThreshold = Math.round((state.stampGrit / 100) * 255);
+                const stampHalfW = stamp.width * 0.5;
+                const stampHalfH = stamp.height * 0.5;
+
+                for (let dy = minY; dy <= maxY; dy++) {
+                    const ry = dy - cy;
+                    const rowOff = dy * ticketW;
+                    for (let dx = minX; dx <= maxX; dx++) {
+                        const pIdx = (rowOff + dx) * 4;
+                        if (d[pIdx + 3] < 128) continue;
+
+                        const rx = dx - cx;
+                        const sx = Math.floor((rx * cosA - ry * sinA) * invScale + stampHalfW);
+                        const sy = Math.floor((rx * sinA + ry * cosA) * invScale + stampHalfH);
+
+                        if (sx < 0 || sx >= stamp.width || sy < 0 || sy >= stamp.height) continue;
+                        if (stamp.mask[sy * stamp.width + sx] === 0) continue;
+
+                        if (gritThreshold > 0) {
+                            const fineNoise = pixelHash(sx, sy, 17);
+                            const coarseNoise = pixelHash(sx >> 1, sy >> 1, 73);
+                            if (fineNoise * 0.65 + coarseNoise * 0.35 < gritThreshold) continue;
+                        }
+
+                        const bgR = d[pIdx];
+                        const bgG = d[pIdx + 1];
+                        const bgB = d[pIdx + 2];
+                        const inkAlpha = 0.84;
+                        d[pIdx] = Math.round(sr * inkAlpha + (bgR * sr / 255) * (1 - inkAlpha));
+                        d[pIdx + 1] = Math.round(sg * inkAlpha + (bgG * sg / 255) * (1 - inkAlpha));
+                        d[pIdx + 2] = Math.round(sb * inkAlpha + (bgB * sb / 255) * (1 - inkAlpha));
+                    }
+                }
+
+                targetCtx.putImageData(img, 0, 0);
+            }
+
+            // Ticket & stage renderer
+            const INNER_PAD_X = 11;
+            const LINE_HEIGHT = 10;
+
+            function renderTicketBuffers() {
+                const pal = derivePaperPalette(state.paperColor, state.inkColor);
+                const paperW = state.paperWidth;
+                const maxTextW = Math.max(40, paperW - INNER_PAD_X * 2);
+
+                const headerLines = state.header.trim() ? wrapPixelText(state.header.trim(), maxTextW) : [];
+                const subheaderLines = state.subheader.trim() ? wrapPixelText(state.subheader.trim(), maxTextW) : [];
+                const bodyLines = wrapPixelText(state.body || ' ', maxTextW);
+                const penaltyLines = state.penalty.trim() ? wrapPixelText(state.penalty.trim(), maxTextW) : [];
+
+                const bodyLineCountEl = document.getElementById('bodyLineCount');
+                if (bodyLineCountEl) {
+                    bodyLineCountEl.textContent = `${bodyLines.length} wrapped ${bodyLines.length === 1 ? 'line' : 'lines'}`;
+                }
+
+                const topToothH = 3;
+                const botToothH = 3;
+                let y = topToothH + 8;
+
+                const headerStartY = y;
+                if (headerLines.length > 0) y += headerLines.length * LINE_HEIGHT;
+                const subheaderStartY = y + (headerLines.length > 0 && subheaderLines.length > 0 ? 1 : 0);
+                if (subheaderLines.length > 0) y = subheaderStartY + subheaderLines.length * LINE_HEIGHT;
+
+                const hasHeaderBlock = headerLines.length > 0 || subheaderLines.length > 0;
+                let divider1Y = -1;
+                if (hasHeaderBlock) {
+                    y += 3;
+                    divider1Y = y;
+                    y += 6;
+                }
+
+                const bodyStartY = y;
+                y += bodyLines.length * LINE_HEIGHT;
+
+                if (state.extraLength > 0 && state.extraLengthMode === 'between') {
+                    y += state.extraLength;
+                }
+
+                let divider2Y = -1;
+                let penaltyStartY = y;
+                if (penaltyLines.length > 0) {
+                    y += 4;
+                    divider2Y = y;
+                    y += 6;
+                    penaltyStartY = y;
+                    y += penaltyLines.length * LINE_HEIGHT;
+                }
+
+                if (state.extraLength > 0 && state.extraLengthMode === 'bottom') {
+                    y += state.extraLength;
+                }
+
+                const autoBaseH = Math.max(82, y - state.extraLength + 7 + botToothH);
+                const paperH = Math.max(82, y + 7 + botToothH);
+
+                baseTicketCanvas.width = paperW;
+                baseTicketCanvas.height = paperH;
+                const ctx = baseTicketCtx;
+                ctx.imageSmoothingEnabled = false;
+                ctx.clearRect(0, 0, paperW, paperH);
+
+                const bodyBottomY = paperH - botToothH;
+
+                ctx.fillStyle = pal.base;
+                ctx.fillRect(0, topToothH, paperW, bodyBottomY - topToothH);
+
+                // Top & bottom perforated teeth
+                for (let x = 0; x < paperW; x++) {
+                    const m = x % 4;
+                    const toothTop = m === 0 ? 2 : m === 1 ? 1 : m === 2 ? 0 : 1;
+                    ctx.fillStyle = pal.base;
+                    ctx.fillRect(x, toothTop, 1, topToothH - toothTop);
+                    ctx.fillStyle = pal.light;
+                    ctx.fillRect(x, toothTop, 1, 1);
+                }
+
+                for (let x = 0; x < paperW; x++) {
+                    const m = (x + 2) % 4;
+                    const toothLen = m === 0 ? 1 : m === 1 ? 2 : m === 2 ? 3 : 2;
+                    ctx.fillStyle = pal.base;
+                    ctx.fillRect(x, bodyBottomY, 1, toothLen);
+                    ctx.fillStyle = pal.toothShadow;
+                    ctx.fillRect(x, bodyBottomY + toothLen - 1, 1, 1);
+                }
+
+                if (state.grain) {
+                    for (let py = topToothH; py < bodyBottomY; py++) {
+                        for (let px = 1; px < paperW - 1; px++) {
+                            const h = pixelHash(px, py, 3);
+                            if (h < 10) {
+                                ctx.fillStyle = pal.dark;
+                                ctx.fillRect(px, py, 1, 1);
+                            } else if (h > 246) {
+                                ctx.fillStyle = pal.light;
+                                ctx.fillRect(px, py, 1, 1);
+                            }
+                        }
+                    }
+                    ctx.fillStyle = pal.light;
+                    ctx.fillRect(0, topToothH, 1, bodyBottomY - topToothH);
+                    ctx.fillStyle = pal.dark;
+                    ctx.fillRect(paperW - 2, topToothH, 1, bodyBottomY - topToothH);
+                    ctx.fillStyle = pal.edge;
+                    ctx.fillRect(paperW - 1, topToothH, 1, bodyBottomY - topToothH);
+
+                    ctx.fillStyle = pal.dark;
+                    for (let py = topToothH + 6; py < bodyBottomY - 4; py += 9) {
+                        ctx.fillRect(3, py, 1, 2);
+                        ctx.fillRect(paperW - 4, py, 1, 2);
+                    }
+                }
+
+                const drawAlignedLines = (lines, startY, align) => {
+                    for (let i = 0; i < lines.length; i++) {
+                        const line = lines[i];
+                        if (!line) continue;
+                        const lw = measurePixelText(line);
+                        let lx = INNER_PAD_X;
+                        if (align === 'center') {
+                            lx = Math.floor((paperW - lw) / 2);
+                        } else if (align === 'right') {
+                            lx = paperW - INNER_PAD_X - lw;
+                        }
+                        drawPixelText(ctx, line, lx, startY + i * LINE_HEIGHT, pal.ink);
+                    }
+                };
+
+                const drawDashedDivider = (dy) => {
+                    if (dy < 0) return;
+                    ctx.fillStyle = pal.divider;
+                    for (let dx = INNER_PAD_X; dx < paperW - INNER_PAD_X - 1; dx += 4) {
+                        ctx.fillRect(dx, dy, 2, 1);
+                    }
+                };
+
+                if (headerLines.length > 0) drawAlignedLines(headerLines, headerStartY, state.headerAlign);
+                if (subheaderLines.length > 0) drawAlignedLines(subheaderLines, subheaderStartY, state.headerAlign);
+                drawDashedDivider(divider1Y);
+                drawAlignedLines(bodyLines, bodyStartY, state.bodyAlign);
+                drawDashedDivider(divider2Y);
+                if (penaltyLines.length > 0) drawAlignedLines(penaltyLines, penaltyStartY, state.penaltyAlign);
+
+                stampedTicketCanvas.width = paperW;
+                stampedTicketCanvas.height = paperH;
+                stampedTicketCtx.imageSmoothingEnabled = false;
+                stampedTicketCtx.clearRect(0, 0, paperW, paperH);
+                stampedTicketCtx.drawImage(baseTicketCanvas, 0, 0);
+                if (state.stampEnabled) {
+                    compositeStampOntoTicket(stampedTicketCtx, paperW, paperH, 0, 0);
+                }
+
+                const stageMetrics = getStageMetrics(paperW, paperH);
+                lastMetrics = {
+                    paperW,
+                    paperH,
+                    autoBaseH,
+                    frameW: stageMetrics.width,
+                    frameH: stageMetrics.height,
+                };
+                return lastMetrics;
+            }
+
+            function getStageMetrics(paperW, paperH) {
+                if (state.stageMode === 'slot') {
+                    return { width: paperW + 32, height: paperH + 34, paperX: 16, slotY: paperH + 12 };
+                }
+                if (state.stageMode === 'dark') {
+                    return { width: paperW + 24, height: paperH + 22, paperX: 12, slotY: paperH + 14 };
+                }
+                return { width: paperW + 8, height: paperH + 10, paperX: 4, slotY: paperH + 5 };
+            }
+
+            function renderLogicalFrame(frameObj) {
+                const paperW = baseTicketCanvas.width;
+                const paperH = baseTicketCanvas.height;
+                const m = getStageMetrics(paperW, paperH);
+
+                if (frame1xCanvas.width !== m.width || frame1xCanvas.height !== m.height) {
+                    frame1xCanvas.width = m.width;
+                    frame1xCanvas.height = m.height;
+                }
+                const ctx = frame1xCtx;
+                ctx.imageSmoothingEnabled = false;
+                ctx.clearRect(0, 0, m.width, m.height);
+
+                const clampedReveal = Math.max(0, Math.min(paperH, Math.round(frameObj.revealPx)));
+                const shakeX = frameObj.shakeX || 0;
+                const shakeY = frameObj.shakeY || 0;
+
+                // Backdrop
+                if (state.stageMode === 'slot') {
+                    ctx.fillStyle = '#181c20';
+                    ctx.fillRect(0, 0, m.width, m.height);
+
+                    ctx.fillStyle = '#121518';
+                    ctx.fillRect(0, 0, m.width, 2);
+                    ctx.fillRect(0, m.slotY - 9, m.width, 1);
+
+                    const housingTop = m.slotY - 4;
+                    ctx.fillStyle = '#2c323a';
+                    ctx.fillRect(6, housingTop, m.width - 12, m.height - housingTop - 3);
+                    ctx.fillStyle = '#404854';
+                    ctx.fillRect(7, housingTop, m.width - 14, 1);
+                    ctx.fillStyle = '#0f1215';
+                    ctx.fillRect(5, housingTop, 1, m.height - housingTop - 3);
+                    ctx.fillRect(m.width - 6, housingTop, 1, m.height - housingTop - 3);
+
+                    ctx.fillStyle = '#090b0d';
+                    ctx.fillRect(m.paperX - 4, m.slotY - 1, paperW + 8, 5);
+                    ctx.fillStyle = '#14181c';
+                    ctx.fillRect(m.paperX - 5, m.slotY - 2, paperW + 10, 1);
+                } else if (state.stageMode === 'dark') {
+                    ctx.fillStyle = '#15181c';
+                    ctx.fillRect(0, 0, m.width, m.height);
+                    ctx.fillStyle = '#232830';
+                    ctx.fillRect(2, 2, m.width - 4, 1);
+                    ctx.fillRect(2, m.height - 3, m.width - 4, 1);
+                    ctx.fillRect(2, 2, 1, m.height - 4);
+                    ctx.fillRect(m.width - 3, 2, 1, m.height - 4);
+                }
+
+                // Paper
+                if (clampedReveal > 0) {
+                    const srcCanvas = frameObj.showStamp ? stampedTicketCanvas : baseTicketCanvas;
+                    const destX = m.paperX + shakeX;
+                    const destY = m.slotY - clampedReveal + shakeY;
+
+                    if (state.stageMode !== 'transparent') {
+                        ctx.fillStyle = '#0b0d0f';
+                        ctx.fillRect(destX + 2, destY + 2, paperW, Math.max(0, clampedReveal - 2));
+                    }
+
+                    ctx.drawImage(srcCanvas, 0, 0, paperW, clampedReveal, destX, destY, paperW, clampedReveal);
+
+                    if (state.stageMode === 'slot' && clampedReveal < paperH) {
+                        ctx.fillStyle = '#1f1b1d';
+                        ctx.fillRect(m.paperX, m.slotY - 1, paperW, 1);
+                    }
+                }
+
+                // Front printer bezel
+                if (state.stageMode === 'slot') {
+                    const lipY = m.slotY + 1;
+                    const chassisH = m.height - lipY - 3;
+
+                    ctx.fillStyle = '#090b0d';
+                    ctx.fillRect(m.paperX - 4, m.slotY, paperW + 8, 2);
+
+                    ctx.fillStyle = '#252a31';
+                    ctx.fillRect(6, lipY + 1, m.width - 12, chassisH);
+                    ctx.fillStyle = '#3d4550';
+                    ctx.fillRect(7, lipY + 1, m.width - 14, 1);
+                    ctx.fillStyle = '#14171b';
+                    ctx.fillRect(6, m.height - 4, m.width - 12, 2);
+
+                    const drawRivet = (rx, ry) => {
+                        ctx.fillStyle = '#13161a';
+                        ctx.fillRect(rx, ry, 3, 3);
+                        ctx.fillStyle = '#4c5563';
+                        ctx.fillRect(rx, ry, 2, 1);
+                    };
+                    drawRivet(10, lipY + 6);
+                    drawRivet(m.width - 13, lipY + 6);
+
+                    ctx.fillStyle = '#181c21';
+                    ctx.fillRect(18, lipY + 5, 32, 7);
+                    ctx.fillStyle = '#3c4450';
+                    ctx.fillRect(18, lipY + 12, 32, 1);
+
+                    const slatSpan = Math.min(72, Math.max(24, Math.floor(paperW * 0.28)));
+                    const slatStart = Math.floor(m.width / 2 - slatSpan / 2);
+                    ctx.fillStyle = '#15191e';
+                    for (let vx = slatStart; vx < slatStart + slatSpan; vx += 4) {
+                        ctx.fillRect(vx, lipY + 6, 2, 5);
+                    }
+
+                    const ledX = m.width - 28;
+                    const ledY = lipY + 6;
+                    ctx.fillStyle = '#101316';
+                    ctx.fillRect(ledX - 1, ledY - 1, 6, 5);
+                    if (frameObj.led === 'printing') {
+                        ctx.fillStyle = '#e5a93d';
+                        ctx.fillRect(ledX, ledY, 4, 3);
+                        ctx.fillStyle = '#ffe09e';
+                        ctx.fillRect(ledX + 1, ledY, 2, 1);
+                    } else if (frameObj.led === 'slam') {
+                        ctx.fillStyle = '#d9383e';
+                        ctx.fillRect(ledX, ledY, 4, 3);
+                        ctx.fillStyle = '#ff9ea2';
+                        ctx.fillRect(ledX + 1, ledY, 2, 1);
+                    } else if (frameObj.led === 'done') {
+                        ctx.fillStyle = '#3fb874';
+                        ctx.fillRect(ledX, ledY, 4, 3);
+                        ctx.fillStyle = '#9ef0c0';
+                        ctx.fillRect(ledX + 1, ledY, 2, 1);
+                    } else {
+                        ctx.fillStyle = '#4a3d28';
+                        ctx.fillRect(ledX, ledY, 4, 3);
+                    }
+                }
+            }
+
+            // Shared timeline for live preview and GIF export
+            function buildAnimationTimeline() {
+                const metrics = renderTicketBuffers();
+                const paperH = metrics.paperH;
+                const stepSize = Math.max(4, state.stepSize);
+                const stepDelay = Math.max(40, state.stepDelay);
+                const subStepDelay = Math.max(20, Math.round(stepDelay * 0.35));
+                const preStamped = state.stampEnabled && state.stampAnimMode === 'pre';
+                const slamAfter = state.stampEnabled && state.stampAnimMode === 'slam' && Boolean(state.stampText.trim());
+
+                const frames = [];
+
+                frames.push({
+                    revealPx: 0,
+                    showStamp: preStamped,
+                    shakeX: 0,
+                    shakeY: 0,
+                    led: 'idle',
+                    delayMs: Math.min(350, Math.max(120, Math.round(stepDelay * 1.8))),
+                    sound: null,
+                });
+
+                let revealed = 0;
+                let idx = 0;
+                while (revealed < paperH) {
+                    const target = Math.min(paperH, revealed + stepSize);
+                    const delta = target - revealed;
+
+                    if (delta >= 7) {
+                        const mid = revealed + Math.floor(delta * 0.5);
+                        frames.push({
+                            revealPx: mid,
+                            showStamp: preStamped,
+                            shakeX: 0,
+                            shakeY: 0,
+                            led: 'printing',
+                            delayMs: subStepDelay,
+                            sound: 'burst',
+                        });
+                    }
+
+                    revealed = target;
+                    const isFeedComplete = revealed >= paperH;
+                    const delayMs = isFeedComplete
+                        ? (slamAfter ? 320 : state.holdMs)
+                        : stepDelay;
+
+                    frames.push({
+                        revealPx: revealed,
+                        showStamp: preStamped,
+                        shakeX: 0,
+                        shakeY: 0,
+                        led: isFeedComplete ? (slamAfter ? 'idle' : 'done') : (idx % 2 === 0 ? 'printing' : 'idle'),
+                        delayMs,
+                        sound: isFeedComplete ? 'tear' : (delta < 7 ? 'burst' : null),
+                    });
+                    idx++;
+                }
+
+                if (slamAfter) {
+                    frames.push({
+                        revealPx: paperH,
+                        showStamp: true,
+                        shakeX: 1,
+                        shakeY: 2,
+                        led: 'slam',
+                        delayMs: 70,
+                        sound: 'slam',
+                    });
+                    frames.push({
+                        revealPx: paperH,
+                        showStamp: true,
+                        shakeX: 0,
+                        shakeY: 0,
+                        led: 'done',
+                        delayMs: state.holdMs,
+                        sound: null,
+                    });
+                }
+
+                return frames;
+            }
+
+            // GIF89a encoder (LZW + global palette + transparency)
+            class DynamicByteBuffer {
+                constructor(initialCapacity = 131072) {
+                    this.buf = new Uint8Array(initialCapacity);
+                    this.len = 0;
+                }
+                ensure(extra) {
+                    if (this.len + extra <= this.buf.length) return;
+                    let cap = this.buf.length * 2;
+                    while (cap < this.len + extra) cap *= 2;
+                    const next = new Uint8Array(cap);
+                    next.set(this.buf.subarray(0, this.len));
+                    this.buf = next;
+                }
+                pushByte(b) {
+                    this.ensure(1);
+                    this.buf[this.len++] = b & 0xff;
+                }
+                pushUint16(v) {
+                    this.ensure(2);
+                    this.buf[this.len++] = v & 0xff;
+                    this.buf[this.len++] = (v >>> 8) & 0xff;
+                }
+                pushBytes(arr) {
+                    this.ensure(arr.length);
+                    this.buf.set(arr, this.len);
+                    this.len += arr.length;
+                }
+                pushAscii(str) {
+                    this.ensure(str.length);
+                    for (let i = 0; i < str.length; i++) {
+                        this.buf[this.len++] = str.charCodeAt(i) & 0xff;
+                    }
+                }
+                toUint8Array() {
+                    return this.buf.subarray(0, this.len);
+                }
+            }
+
+            function lzwCompress(indices, minCodeSize) {
+                const clearCode = 1 << minCodeSize;
+                const eoiCode = clearCode + 1;
+                const HASH_SIZE = 8192;
+                const HASH_MASK = HASH_SIZE - 1;
+                const keys = new Int32Array(HASH_SIZE);
+                const vals = new Int32Array(HASH_SIZE);
+                keys.fill(-1);
+
+                let codeSize = minCodeSize + 1;
+                let nextCode = eoiCode + 1;
+
+                const out = new DynamicByteBuffer(Math.max(2048, indices.length >> 1));
+                const subBlock = new Uint8Array(255);
+                let subLen = 0;
+                let bitBuf = 0;
+                let bitCount = 0;
+
+                const flushSub = () => {
+                    if (subLen > 0) {
+                        out.pushByte(subLen);
+                        out.pushBytes(subBlock.subarray(0, subLen));
+                        subLen = 0;
+                    }
+                };
+
+                const emitByte = (b) => {
+                    subBlock[subLen++] = b & 0xff;
+                    if (subLen === 255) flushSub();
+                };
+
+                const emitCode = (code, bits) => {
+                    bitBuf |= (code << bitCount);
+                    bitCount += bits;
+                    while (bitCount >= 8) {
+                        emitByte(bitBuf & 0xff);
+                        bitBuf >>>= 8;
+                        bitCount -= 8;
+                    }
+                };
+
+                emitCode(clearCode, codeSize);
+
+                if (indices.length > 0) {
+                    let prefix = indices[0];
+
+                    for (let i = 1; i < indices.length; i++) {
+                        const k = indices[i];
+                        const key = (prefix << 8) | k;
+
+                        let slot = (Math.imul(key, 2654435761) >>> 19) & HASH_MASK;
+                        let found = -1;
+                        while (keys[slot] !== -1) {
+                            if (keys[slot] === key) {
+                                found = vals[slot];
+                                break;
+                            }
+                            slot = (slot + 1) & HASH_MASK;
+                        }
+
+                        if (found !== -1) {
+                            prefix = found;
+                        } else {
+                            emitCode(prefix, codeSize);
+
+                            if (nextCode < 4096) {
+                                keys[slot] = key;
+                                vals[slot] = nextCode;
+                                nextCode++;
+                                if (nextCode > (1 << codeSize) && codeSize < 12) {
+                                    codeSize++;
+                                }
+                            } else {
+                                emitCode(clearCode, codeSize);
+                                keys.fill(-1);
+                                codeSize = minCodeSize + 1;
+                                nextCode = eoiCode + 1;
+                            }
+                            prefix = k;
+                        }
+                    }
+
+                    emitCode(prefix, codeSize);
+                    if (nextCode >= (1 << codeSize) && codeSize < 12) {
+                        codeSize++;
+                    }
+                }
+
+                emitCode(eoiCode, codeSize);
+                if (bitCount > 0) emitByte(bitBuf & 0xff);
+                flushSub();
+                out.pushByte(0x00);
+
+                return out.toUint8Array();
+            }
+
+            function upscaleIndexed(src, w, h, scale) {
+                if (scale === 1) return src;
+                const dstW = w * scale;
+                const dstH = h * scale;
+                const dst = new Uint8Array(dstW * dstH);
+                const rowBuf = new Uint8Array(dstW);
+
+                for (let y = 0; y < h; y++) {
+                    const srcOff = y * w;
+                    let rx = 0;
+                    for (let x = 0; x < w; x++) {
+                        const v = src[srcOff + x];
+                        for (let sx = 0; sx < scale; sx++) rowBuf[rx++] = v;
+                    }
+                    const dstBase = y * scale;
+                    for (let sy = 0; sy < scale; sy++) {
+                        dst.set(rowBuf, (dstBase + sy) * dstW);
+                    }
+                }
+                return dst;
+            }
+
+            function buildPaletteFromFrames(rawFramesRgba, isTransparent) {
+                const freq = new Map();
+                for (let f = 0; f < rawFramesRgba.length; f++) {
+                    const data = rawFramesRgba[f];
+                    for (let j = 0; j < data.length; j += 4) {
+                        if (isTransparent && data[j + 3] < 128) continue;
+                        const rgb = (data[j] << 16) | (data[j + 1] << 8) | data[j + 2];
+                        freq.set(rgb, (freq.get(rgb) || 0) + 1);
+                    }
+                }
+
+                const sorted = Array.from(freq.entries()).sort((a, b) => b[1] - a[1]);
+                const maxColors = isTransparent ? 255 : 256;
+                const palette = [];
+                const exactMap = new Map();
+
+                if (isTransparent) palette.push([0, 0, 0]);
+
+                const limit = Math.min(sorted.length, maxColors);
+                for (let i = 0; i < limit; i++) {
+                    const rgb = sorted[i][0];
+                    const idx = palette.length;
+                    palette.push([(rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255]);
+                    exactMap.set(rgb, idx);
+                }
+
+                while (palette.length < 2) palette.push([0, 0, 0]);
+
+                const startIdx = isTransparent ? 1 : 0;
+                const mapColor = (r, g, b, a) => {
+                    if (isTransparent && a < 128) return 0;
+                    const rgb = (r << 16) | (g << 8) | b;
+                    const exact = exactMap.get(rgb);
+                    if (exact !== undefined) return exact;
+
+                    let bestIdx = startIdx;
+                    let bestDist = Infinity;
+                    for (let i = startIdx; i < palette.length; i++) {
+                        const dr = palette[i][0] - r;
+                        const dg = palette[i][1] - g;
+                        const db = palette[i][2] - b;
+                        const d = dr * dr + dg * dg + db * db;
+                        if (d < bestDist) {
+                            bestDist = d;
+                            bestIdx = i;
+                        }
+                    }
+                    exactMap.set(rgb, bestIdx);
+                    return bestIdx;
+                };
+
+                return { palette, mapColor };
+            }
+
+            async function encodeTimelineToGif(frames, scale, isTransparent, onProgress) {
+                const paperW = baseTicketCanvas.width;
+                const paperH = baseTicketCanvas.height;
+                const m = getStageMetrics(paperW, paperH);
+                const w1x = m.width;
+                const h1x = m.height;
+                const outW = w1x * scale;
+                const outH = h1x * scale;
+
+                const rawFrames = [];
+                for (let i = 0; i < frames.length; i++) {
+                    renderLogicalFrame(frames[i]);
+                    const rgba = new Uint8ClampedArray(frame1xCtx.getImageData(0, 0, w1x, h1x).data);
+                    rawFrames.push(rgba);
+                    if (i % 4 === 0) {
+                        onProgress(Math.round((i / frames.length) * 20), `Sampling frame ${i + 1} / ${frames.length}...`);
+                        await new Promise((r) => setTimeout(r, 0));
+                    }
+                }
+
+                onProgress(22, 'Quantizing pixel palette...');
+                await new Promise((r) => setTimeout(r, 0));
+                const { palette, mapColor } = buildPaletteFromFrames(rawFrames, isTransparent);
+
+                let colorBits = 2;
+                while ((1 << colorBits) < palette.length && colorBits < 8) colorBits++;
+                const gctSize = 1 << colorBits;
+                const minCodeSize = Math.max(2, colorBits);
+
+                const gif = new DynamicByteBuffer(131072);
+
+                gif.pushAscii('GIF89a');
+                gif.pushUint16(outW);
+                gif.pushUint16(outH);
+                gif.pushByte(0x80 | ((colorBits - 1) << 4) | (colorBits - 1));
+                gif.pushByte(0x00);
+                gif.pushByte(0x00);
+
+                for (let i = 0; i < gctSize; i++) {
+                    if (i < palette.length) {
+                        gif.pushByte(palette[i][0]);
+                        gif.pushByte(palette[i][1]);
+                        gif.pushByte(palette[i][2]);
+                    } else {
+                        gif.pushByte(0);
+                        gif.pushByte(0);
+                        gif.pushByte(0);
+                    }
+                }
+
+                // NETSCAPE2.0 infinite loop extension
+                gif.pushBytes([
+                    0x21, 0xFF, 0x0B,
+                    0x4E, 0x45, 0x54, 0x53, 0x43, 0x41, 0x50, 0x45, 0x32, 0x2E, 0x30,
+                    0x03, 0x01, 0x00, 0x00,
+                    0x00,
+                ]);
+
+                const pixelCount1x = w1x * h1x;
+                const idxBuf1x = new Uint8Array(pixelCount1x);
+
+                for (let i = 0; i < frames.length; i++) {
+                    const rgba = rawFrames[i];
+                    for (let p = 0, j = 0; p < pixelCount1x; p++, j += 4) {
+                        idxBuf1x[p] = mapColor(rgba[j], rgba[j + 1], rgba[j + 2], rgba[j + 3]);
+                    }
+
+                    const scaled = upscaleIndexed(idxBuf1x, w1x, h1x, scale);
+                    const delayCs = Math.max(2, Math.round(frames[i].delayMs / 10));
+
+                    // Disposal 2 for transparent frames to avoid ghosting
+                    const gcePacked = isTransparent ? ((2 << 2) | 0x01) : (1 << 2);
+                    gif.pushBytes([0x21, 0xF9, 0x04, gcePacked]);
+                    gif.pushUint16(delayCs);
+                    gif.pushByte(0x00);
+                    gif.pushByte(0x00);
+
+                    gif.pushByte(0x2C);
+                    gif.pushUint16(0);
+                    gif.pushUint16(0);
+                    gif.pushUint16(outW);
+                    gif.pushUint16(outH);
+                    gif.pushByte(0x00);
+
+                    gif.pushByte(minCodeSize);
+                    gif.pushBytes(lzwCompress(scaled, minCodeSize));
+
+                    if (i % 2 === 0 || i === frames.length - 1) {
+                        const pct = 25 + Math.round(((i + 1) / frames.length) * 75);
+                        onProgress(pct, `Compressing frame ${i + 1} / ${frames.length}...`);
+                        await new Promise((r) => setTimeout(r, 0));
+                    }
+                }
+
+                gif.pushByte(0x3B);
+                return new Blob([gif.toUint8Array()], { type: 'image/gif' });
+            }
+
+            // Preview playback & UI bindings
+            const previewCanvas = document.getElementById('previewCanvas');
+            const previewCtx = previewCanvas.getContext('2d');
+            const canvasViewport = document.getElementById('canvasViewport');
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+
+            const logicalDimBadge = document.getElementById('logicalDimBadge');
+            const scaledDimBadge = document.getElementById('scaledDimBadge');
+            const paperDimPill = document.getElementById('paperDimPill');
+            const autoHeightBadge = document.getElementById('autoHeightBadge');
+            const frameTelemetry = document.getElementById('frameTelemetry');
+            const loopDurationTelemetry = document.getElementById('loopDurationTelemetry');
+
+            const exportGifBtn = document.getElementById('exportGifBtn');
+            const exportGifLabel = document.getElementById('exportGifLabel');
+            const exportPngBtn = document.getElementById('exportPngBtn');
+            const replayBtn = document.getElementById('replayBtn');
+            const muteToggleBtn = document.getElementById('muteToggleBtn');
+            const muteIcon = document.getElementById('muteIcon');
+            const muteLabel = document.getElementById('muteLabel');
+
+            const progressWrap = document.getElementById('progressWrap');
+            const progressBar = document.getElementById('progressBar');
+            const progressLabel = document.getElementById('progressLabel');
+            const progressPct = document.getElementById('progressPct');
+
+            const gifResultCard = document.getElementById('gifResultCard');
+            const gifResultBackdrop = document.getElementById('gifResultBackdrop');
+            const gifResultImg = document.getElementById('gifResultImg');
+            const gifMetaBadge = document.getElementById('gifMetaBadge');
+            const gifDownloadLink = document.getElementById('gifDownloadLink');
+            const dismissGifBtn = document.getElementById('dismissGifBtn');
+
+            function showToast(msg, type = 'info') {
+                const container = document.getElementById('toastContainer');
+                const el = document.createElement('div');
+                const styles = {
+                    info: 'bg-studio-elevated border-studio-borderHi text-studio-text',
+                    success: 'bg-emerald-950 border-emerald-500 text-emerald-100',
+                    error: 'bg-red-950 border-red-500 text-red-100',
+                };
+                el.className = `pointer-events-auto px-4 py-3 rounded-lg border shadow-2xl font-mono text-xs transition-all duration-300 ${styles[type] || styles.info}`;
+                el.textContent = msg;
+                container.appendChild(el);
+                setTimeout(() => {
+                    el.classList.add('opacity-0', 'translate-y-2');
+                    setTimeout(() => el.remove(), 300);
+                }, 3200);
+            }
+
+            function setStatus(mode, text) {
+                statusText.textContent = text;
+                if (mode === 'printing') {
+                    statusDot.className = 'w-2.5 h-2.5 rounded-full bg-studio-amber animate-pulse';
+                } else if (mode === 'slam') {
+                    statusDot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
+                } else if (mode === 'encoding') {
+                    statusDot.className = 'w-2.5 h-2.5 rounded-full bg-studio-amber animate-ping';
+                } else {
+                    statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                }
+            }
+
+            function updateDimensionReadouts() {
+                const { paperW, paperH, autoBaseH, frameW, frameH } = lastMetrics;
+                const expW = frameW * state.exportScale;
+                const expH = frameH * state.exportScale;
+
+                logicalDimBadge.textContent = `Ticket: ${paperW} × ${paperH} px`;
+                scaledDimBadge.textContent = `Export: ${expW} × ${expH} px (${state.exportScale}x)`;
+                paperDimPill.textContent = `${paperW} × ${paperH} px`;
+                autoHeightBadge.textContent = `Auto Base: ${autoBaseH} px`;
+
+                const totalMs = timeline.reduce((sum, f) => sum + f.delayMs, 0);
+                loopDurationTelemetry.textContent = `${(totalMs / 1000).toFixed(1)}s loop`;
+            }
+
+            function updateViewportBackdrop() {
+                const checkerClasses = [
+                    'bg-[linear-gradient(45deg,#1d2228_25%,transparent_25%),linear-gradient(-45deg,#1d2228_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#1d2228_75%),linear-gradient(-45deg,transparent_75%,#1d2228_75%)]',
+                    '[background-size:16px_16px]',
+                    '[background-position:0_0,0_8px,8px_-8px,-8px_0]',
+                ];
+                if (state.stageMode === 'transparent') {
+                    canvasViewport.classList.add(...checkerClasses);
+                    gifResultBackdrop.classList.add(...checkerClasses);
+                } else {
+                    canvasViewport.classList.remove(...checkerClasses);
+                    gifResultBackdrop.classList.remove(...checkerClasses);
+                }
+            }
+
+            function drawFrameToPreview(frameObj) {
+                renderLogicalFrame(frameObj);
+
+                const previewScale = Math.max(2, state.exportScale);
+                const w = frame1xCanvas.width * previewScale;
+                const h = frame1xCanvas.height * previewScale;
+
+                if (previewCanvas.width !== w || previewCanvas.height !== h) {
+                    previewCanvas.width = w;
+                    previewCanvas.height = h;
+                }
+                previewCtx.imageSmoothingEnabled = false;
+                previewCtx.clearRect(0, 0, w, h);
+                previewCtx.drawImage(frame1xCanvas, 0, 0, w, h);
+
+                frameTelemetry.textContent = `Frame ${currentFrameIdx + 1} / ${timeline.length}`;
+            }
+
+            function stopPlayback() {
+                if (playbackTimer !== null) {
+                    clearTimeout(playbackTimer);
+                    playbackTimer = null;
+                }
+            }
+
+            function tickPlayback() {
+                if (timeline.length === 0) return;
+                const frame = timeline[currentFrameIdx];
+                drawFrameToPreview(frame);
+
+                if (frame.sound === 'burst') playPrinterBurst(false);
+                else if (frame.sound === 'tear') playPrinterBurst(true);
+                else if (frame.sound === 'slam') playStampThud();
+
+                if (frame.led === 'printing') setStatus('printing', 'Printing Slip');
+                else if (frame.led === 'slam') setStatus('slam', 'Stamp Impact');
+                else if (frame.led === 'done') setStatus('ready', 'Citation Issued');
+                else setStatus('ready', 'Standby');
+
+                playbackTimer = setTimeout(() => {
+                    currentFrameIdx = (currentFrameIdx + 1) % timeline.length;
+                    tickPlayback();
+                }, frame.delayMs);
+            }
+
+            function rebuild({ inspectEnd = false } = {}) {
+                stopPlayback();
+                timeline = buildAnimationTimeline();
+                updateDimensionReadouts();
+                updateViewportBackdrop();
+
+                if (inspectEnd) {
+                    currentFrameIdx = timeline.length - 1;
+                    drawFrameToPreview(timeline[currentFrameIdx]);
+                    setStatus('ready', 'Live Edit');
+                    playbackTimer = setTimeout(() => {
+                        currentFrameIdx = 0;
+                        tickPlayback();
+                    }, 1800);
+                } else {
+                    currentFrameIdx = 0;
+                    tickPlayback();
+                }
+            }
+
+            function syncSegmentedStyles() {
+                document.querySelectorAll('[data-align-group]').forEach((group) => {
+                    const prop = group.dataset.alignGroup;
+                    const activeVal = state[prop];
+                    group.querySelectorAll('.align-seg').forEach((btn) => {
+                        const isActive = btn.dataset.value === activeVal;
+                        btn.className = isActive
+                            ? 'align-seg px-2.5 py-1 font-mono text-[11px] font-bold uppercase transition-colors bg-studio-amber text-studio-bg'
+                            : 'align-seg px-2.5 py-1 font-mono text-[11px] uppercase transition-colors bg-studio-panel text-studio-muted hover:text-studio-text hover:bg-studio-elevated';
+                    });
+                });
+
+                document.querySelectorAll('[data-radio-group]').forEach((group) => {
+                    const prop = group.dataset.radioGroup;
+                    const activeVal = String(state[prop]);
+                    group.querySelectorAll('.radio-seg').forEach((btn) => {
+                        const isActive = btn.dataset.value === activeVal;
+                        if (prop === 'stageMode') {
+                            btn.className = isActive
+                                ? 'radio-seg p-3 rounded-lg border text-left transition-all border-studio-amber bg-studio-elevated text-studio-text'
+                                : 'radio-seg p-3 rounded-lg border text-left transition-all border-studio-border bg-studio-input text-studio-muted hover:border-studio-borderHi';
+                        } else {
+                            btn.className = isActive
+                                ? 'radio-seg py-2 px-2 rounded-lg border font-mono text-[11px] font-bold uppercase transition-all border-studio-amber bg-studio-amber text-studio-bg'
+                                : 'radio-seg py-2 px-2 rounded-lg border font-mono text-[11px] uppercase transition-all border-studio-border bg-studio-input text-studio-muted hover:text-studio-text hover:border-studio-borderHi';
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.stock-btn').forEach((btn) => {
+                    const isActive = btn.dataset.stock === state.stockKey;
+                    btn.className = isActive
+                        ? 'stock-btn p-2.5 rounded-lg border flex items-center gap-2 transition-all border-studio-amber bg-studio-elevated text-studio-text'
+                        : 'stock-btn p-2.5 rounded-lg border flex items-center gap-2 transition-all border-studio-border bg-studio-input text-studio-muted hover:border-studio-borderHi';
+                });
+
+                document.querySelectorAll('.stamp-swatch').forEach((btn) => {
+                    const isActive = btn.dataset.stampColor.toLowerCase() === state.stampColor.toLowerCase();
+                    btn.className = isActive
+                        ? 'stamp-swatch px-3 py-2 rounded-lg border flex items-center gap-2 font-mono text-[11px] transition-all border-studio-amber bg-studio-elevated text-studio-text'
+                        : 'stamp-swatch px-3 py-2 rounded-lg border flex items-center gap-2 font-mono text-[11px] transition-all border-studio-border bg-studio-input text-studio-muted hover:border-studio-borderHi';
+                });
+
+                const stampPip = document.getElementById('stampTabPip');
+                const stampBody = document.getElementById('stampControlsBody');
+                const stampLabel = document.getElementById('stampEnableLabel');
+                if (state.stampEnabled) {
+                    stampPip.className = 'w-2 h-2 rounded-full inline-block';
+                    stampPip.style.backgroundColor = state.stampColor;
+                    stampBody.classList.remove('opacity-45', 'pointer-events-none');
+                    stampLabel.textContent = 'Enabled';
+                    stampLabel.className = 'font-mono text-[11px] font-bold uppercase text-studio-amber';
+                } else {
+                    stampPip.className = 'w-2 h-2 rounded-full bg-studio-dim inline-block';
+                    stampPip.style.backgroundColor = '';
+                    stampBody.classList.add('opacity-45', 'pointer-events-none');
+                    stampLabel.textContent = 'Disabled';
+                    stampLabel.className = 'font-mono text-[11px] font-bold uppercase text-studio-dim';
+                }
+            }
+
+            // Tab switching
+            document.querySelectorAll('.studio-tab').forEach((tabBtn) => {
+                tabBtn.addEventListener('click', () => {
+                    const target = tabBtn.dataset.tab;
+                    document.querySelectorAll('.tab-panel').forEach((panel) => {
+                        panel.classList.toggle('hidden', panel.id !== `tab-${target}`);
+                    });
+                    document.querySelectorAll('.studio-tab').forEach((b) => {
+                        const active = b.dataset.tab === target;
+                        b.className = active
+                            ? 'studio-tab py-2.5 px-3 rounded-lg font-mono text-xs font-semibold uppercase tracking-wider transition-all bg-studio-amber text-studio-bg shadow flex items-center justify-center gap-1.5'
+                            : 'studio-tab py-2.5 px-3 rounded-lg font-mono text-xs font-semibold uppercase tracking-wider transition-all bg-transparent text-studio-muted hover:text-studio-text hover:bg-studio-elevated flex items-center justify-center gap-1.5';
+                    });
+                });
+            });
+
+            document.querySelectorAll('[data-align-group]').forEach((group) => {
+                const prop = group.dataset.alignGroup;
+                group.querySelectorAll('.align-seg').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        state[prop] = btn.dataset.value;
+                        syncSegmentedStyles();
+                        rebuild({ inspectEnd: true });
+                    });
+                });
+            });
+
+            document.querySelectorAll('[data-radio-group]').forEach((group) => {
+                const prop = group.dataset.radioGroup;
+                group.querySelectorAll('.radio-seg').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const rawVal = btn.dataset.value;
+                        state[prop] = prop === 'exportScale' ? parseInt(rawVal, 10) : rawVal;
+                        syncSegmentedStyles();
+                        rebuild({ inspectEnd: prop === 'exportScale' || prop === 'extraLengthMode' || prop === 'stampStyle' });
+                    });
+                });
+            });
+
+            // Text inputs
+            const headerInput = document.getElementById('headerInput');
+            const subheaderInput = document.getElementById('subheaderInput');
+            const bodyInput = document.getElementById('bodyInput');
+            const penaltyInput = document.getElementById('penaltyInput');
+
+            const onTextChange = () => {
+                state.header = headerInput.value;
+                state.subheader = subheaderInput.value;
+                state.body = bodyInput.value;
+                state.penalty = penaltyInput.value;
+                rebuild({ inspectEnd: true });
+            };
+            headerInput.addEventListener('input', onTextChange);
+            subheaderInput.addEventListener('input', onTextChange);
+            bodyInput.addEventListener('input', onTextChange);
+            penaltyInput.addEventListener('input', onTextChange);
+
+            // Paper controls
+            const widthSlider = document.getElementById('widthSlider');
+            const widthReadout = document.getElementById('widthReadout');
+            const extraLengthSlider = document.getElementById('extraLengthSlider');
+            const extraLengthReadout = document.getElementById('extraLengthReadout');
+            const paperColorPicker = document.getElementById('paperColorPicker');
+            const inkColorPicker = document.getElementById('inkColorPicker');
+            const paperHexLabel = document.getElementById('paperHexLabel');
+            const inkHexLabel = document.getElementById('inkHexLabel');
+            const grainToggle = document.getElementById('grainToggle');
+
+            widthSlider.addEventListener('input', () => {
+                state.paperWidth = parseInt(widthSlider.value, 10);
+                widthReadout.textContent = `${state.paperWidth} px`;
+                rebuild({ inspectEnd: true });
+            });
+
+            extraLengthSlider.addEventListener('input', () => {
+                state.extraLength = parseInt(extraLengthSlider.value, 10);
+                extraLengthReadout.textContent = `+${state.extraLength} px`;
+                rebuild({ inspectEnd: true });
+            });
+
+            document.querySelectorAll('.stock-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const key = btn.dataset.stock;
+                    const stock = PAPER_STOCKS[key];
+                    if (!stock) return;
+                    state.stockKey = key;
+                    state.paperColor = stock.paper;
+                    state.inkColor = stock.ink;
+                    paperColorPicker.value = stock.paper;
+                    inkColorPicker.value = stock.ink;
+                    paperHexLabel.textContent = stock.paper;
+                    inkHexLabel.textContent = stock.ink;
+                    syncSegmentedStyles();
+                    rebuild({ inspectEnd: true });
+                });
+            });
+
+            paperColorPicker.addEventListener('input', () => {
+                state.stockKey = 'custom';
+                state.paperColor = paperColorPicker.value;
+                paperHexLabel.textContent = state.paperColor;
+                syncSegmentedStyles();
+                rebuild({ inspectEnd: true });
+            });
+
+            inkColorPicker.addEventListener('input', () => {
+                state.stockKey = 'custom';
+                state.inkColor = inkColorPicker.value;
+                inkHexLabel.textContent = state.inkColor;
+                syncSegmentedStyles();
+                rebuild({ inspectEnd: true });
+            });
+
+            grainToggle.addEventListener('change', () => {
+                state.grain = grainToggle.checked;
+                rebuild({ inspectEnd: true });
+            });
+
+            // Stamp controls
+            const stampEnableToggle = document.getElementById('stampEnableToggle');
+            const stampTextInput = document.getElementById('stampTextInput');
+            const stampColorPicker = document.getElementById('stampColorPicker');
+            const stampHexLabel = document.getElementById('stampHexLabel');
+            const stampAngleSlider = document.getElementById('stampAngleSlider');
+            const stampAngleReadout = document.getElementById('stampAngleReadout');
+            const stampScaleSlider = document.getElementById('stampScaleSlider');
+            const stampScaleReadout = document.getElementById('stampScaleReadout');
+            const stampXSlider = document.getElementById('stampXSlider');
+            const stampXReadout = document.getElementById('stampXReadout');
+            const stampYSlider = document.getElementById('stampYSlider');
+            const stampYReadout = document.getElementById('stampYReadout');
+            const stampGritSlider = document.getElementById('stampGritSlider');
+            const stampGritReadout = document.getElementById('stampGritReadout');
+
+            stampEnableToggle.addEventListener('change', () => {
+                state.stampEnabled = stampEnableToggle.checked;
+                syncSegmentedStyles();
+                rebuild({ inspectEnd: !state.stampEnabled });
+            });
+
+            stampTextInput.addEventListener('input', () => {
+                state.stampText = stampTextInput.value;
+                rebuild({ inspectEnd: true });
+            });
+
+            document.querySelectorAll('.stamp-swatch').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    state.stampColor = btn.dataset.stampColor;
+                    stampColorPicker.value = state.stampColor;
+                    stampHexLabel.textContent = state.stampColor;
+                    syncSegmentedStyles();
+                    rebuild({ inspectEnd: true });
+                });
+            });
+
+            stampColorPicker.addEventListener('input', () => {
+                state.stampColor = stampColorPicker.value;
+                stampHexLabel.textContent = state.stampColor;
+                syncSegmentedStyles();
+                rebuild({ inspectEnd: true });
+            });
+
+            stampAngleSlider.addEventListener('input', () => {
+                state.stampAngle = parseInt(stampAngleSlider.value, 10);
+                stampAngleReadout.textContent = `${state.stampAngle}°`;
+                rebuild({ inspectEnd: true });
+            });
+
+            stampScaleSlider.addEventListener('input', () => {
+                state.stampScale = parseFloat(stampScaleSlider.value);
+                stampScaleReadout.textContent = `${state.stampScale.toFixed(1)}x`;
+                rebuild({ inspectEnd: true });
+            });
+
+            stampXSlider.addEventListener('input', () => {
+                state.stampX = parseInt(stampXSlider.value, 10);
+                stampXReadout.textContent = `${state.stampX}%`;
+                rebuild({ inspectEnd: true });
+            });
+
+            stampYSlider.addEventListener('input', () => {
+                state.stampY = parseInt(stampYSlider.value, 10);
+                stampYReadout.textContent = `${state.stampY}%`;
+                rebuild({ inspectEnd: true });
+            });
+
+            stampGritSlider.addEventListener('input', () => {
+                state.stampGrit = parseInt(stampGritSlider.value, 10);
+                stampGritReadout.textContent = `${state.stampGrit}%`;
+                rebuild({ inspectEnd: true });
+            });
+
+            // Stage & timing controls
+            const stepSizeSlider = document.getElementById('stepSizeSlider');
+            const stepSizeReadout = document.getElementById('stepSizeReadout');
+            const stepDelaySlider = document.getElementById('stepDelaySlider');
+            const stepDelayReadout = document.getElementById('stepDelayReadout');
+            const holdSlider = document.getElementById('holdSlider');
+            const holdReadout = document.getElementById('holdReadout');
+
+            stepSizeSlider.addEventListener('input', () => {
+                state.stepSize = parseInt(stepSizeSlider.value, 10);
+                stepSizeReadout.textContent = `${state.stepSize} px`;
+                rebuild({ inspectEnd: false });
+            });
+
+            stepDelaySlider.addEventListener('input', () => {
+                state.stepDelay = parseInt(stepDelaySlider.value, 10);
+                stepDelayReadout.textContent = `${state.stepDelay} ms`;
+                rebuild({ inspectEnd: false });
+            });
+
+            holdSlider.addEventListener('input', () => {
+                state.holdMs = parseInt(holdSlider.value, 10);
+                holdReadout.textContent = `${state.holdMs} ms (${(state.holdMs / 1000).toFixed(2).replace(/\.?0+$/, '')}s)`;
+                rebuild({ inspectEnd: true });
+            });
+
+            muteToggleBtn.addEventListener('click', () => {
+                state.muted = !state.muted;
+                if (!state.muted) {
+                    audioUnlocked = true;
+                    ensureAudioContext();
+                }
+                muteIcon.textContent = state.muted ? '🔇' : '🔊';
+                muteLabel.textContent = state.muted ? 'Muted' : 'SFX On';
+            });
+
+            const triggerReplay = () => {
+                audioUnlocked = true;
+                ensureAudioContext();
+                rebuild({ inspectEnd: false });
+            };
+            replayBtn.addEventListener('click', triggerReplay);
+            canvasViewport.addEventListener('click', triggerReplay);
+
+            function makeFilename(ext) {
+                const slug = (state.header || 'moa_citation')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '_')
+                    .replace(/^_+|_+$/g, '')
+                    .slice(0, 24) || 'moa_citation';
+                return `${slug}_${state.paperWidth}w.${ext}`;
+            }
+
+            exportPngBtn.addEventListener('click', () => {
+                try {
+                    const frames = buildAnimationTimeline();
+                    const finalFrame = frames[frames.length - 1];
+                    renderLogicalFrame(finalFrame);
+
+                    const outCanvas = document.createElement('canvas');
+                    outCanvas.width = frame1xCanvas.width * state.exportScale;
+                    outCanvas.height = frame1xCanvas.height * state.exportScale;
+                    const oCtx = outCanvas.getContext('2d');
+                    oCtx.imageSmoothingEnabled = false;
+                    oCtx.drawImage(frame1xCanvas, 0, 0, outCanvas.width, outCanvas.height);
+
+                    outCanvas.toBlob((blob) => {
+                        if (!blob) {
+                            showToast('Failed to generate PNG.', 'error');
+                            return;
+                        }
+                        const url = URL.createObjectURL(blob);
+                        const fname = makeFilename('png');
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = fname;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        setTimeout(() => URL.revokeObjectURL(url), 4000);
+                        showToast(`Exported static PNG (${outCanvas.width}×${outCanvas.height}px)`, 'success');
+                    }, 'image/png');
+                } catch (err) {
+                    showToast(`PNG Export Error: ${err.message}`, 'error');
+                }
+            });
+
+            exportGifBtn.addEventListener('click', async () => {
+                if (isEncoding) return;
+                isEncoding = true;
+                stopPlayback();
+
+                exportGifBtn.disabled = true;
+                exportGifLabel.textContent = 'Encoding...';
+                progressWrap.classList.remove('hidden');
+                progressBar.style.width = '4%';
+                progressPct.textContent = '4%';
+                progressLabel.textContent = 'Initializing GIF89a encoder...';
+                setStatus('encoding', 'Encoding GIF89a');
+
+                try {
+                    const frames = buildAnimationTimeline();
+                    const isTransparent = state.stageMode === 'transparent';
+                    const gifBlob = await encodeTimelineToGif(
+                        frames,
+                        state.exportScale,
+                        isTransparent,
+                        (pct, label) => {
+                            progressBar.style.width = `${pct}%`;
+                            progressPct.textContent = `${pct}%`;
+                            progressLabel.textContent = label;
+                        }
+                    );
+
+                    if (lastGifUrl) URL.revokeObjectURL(lastGifUrl);
+                    lastGifUrl = URL.createObjectURL(gifBlob);
+                    const fname = makeFilename('gif');
+                    const kb = (gifBlob.size / 1024).toFixed(1);
+                    const expW = lastMetrics.frameW * state.exportScale;
+                    const expH = lastMetrics.frameH * state.exportScale;
+
+                    gifResultImg.src = lastGifUrl;
+                    gifDownloadLink.href = lastGifUrl;
+                    gifDownloadLink.download = fname;
+                    gifMetaBadge.textContent = `${kb} KB • ${frames.length} frames • ${expW}×${expH}px`;
+                    gifResultCard.classList.remove('hidden');
+
+                    const a = document.createElement('a');
+                    a.href = lastGifUrl;
+                    a.download = fname;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+
+                    showToast(`Animated GIF exported (${kb} KB, ${frames.length} frames)!`, 'success');
+                } catch (err) {
+                    console.error('GIF89a Encoding Failed:', err);
+                    showToast(`GIF encoding failed: ${err.message}`, 'error');
+                } finally {
+                    isEncoding = false;
+                    exportGifBtn.disabled = false;
+                    exportGifLabel.textContent = 'Export Animated GIF';
+                    setTimeout(() => progressWrap.classList.add('hidden'), 600);
+                    rebuild({ inspectEnd: false });
+                }
+            });
+
+            dismissGifBtn.addEventListener('click', () => {
+                gifResultCard.classList.add('hidden');
+            });
+
+            window.addEventListener('load', () => {
+                syncSegmentedStyles();
+                rebuild({ inspectEnd: false });
+            });
+        })();
+    </script>
+</body>
+
+</html>
